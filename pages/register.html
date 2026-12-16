@@ -47,17 +47,40 @@
 
                 <div class="field-group">
                   <label for="regNationality" style="color: var(--color-text-primary);">Nationality</label>
-                  <input id="regNationality" type="text" class="field-control field-control--light" placeholder="e.g., UAE, UK, Saudi Arabia" />
+                  <select id="regNationality" class="field-control field-control--light" required>
+                    <option value="">Select nationality</option>
+                  </select>
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
                 <div class="field-group">
-                  <label for="regIdNumber" style="color: var(--color-text-primary);">Emirates ID or Passport No.</label>
-                  <input id="regIdNumber" type="text" class="field-control field-control--light" />
+                  <label for="regIdType" style="color: var(--color-text-primary);">ID Type *</label>
+                  <select id="regIdType" class="field-control field-control--light" required>
+                    <option value="">Select ID type</option>
+                    <option value="passport">Passport</option>
+                    <option value="emirates_id">Emirates ID</option>
+                  </select>
                 </div>
 
                 <div class="field-group">
+                  <label for="regIdCountry" style="color: var(--color-text-primary);">Country Issued *</label>
+                  <select id="regIdCountry" class="field-control field-control--light" required>
+                    <option value="">Select country</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="regIdNumber" style="color: var(--color-text-primary);">ID Number *</label>
+                  <input id="regIdNumber" type="text" class="field-control field-control--light" required />
+                </div>
+
+                <div class="field-group">
+                  <label for="regIdExpiry" style="color: var(--color-text-primary);">Expiration Date *</label>
+                  <input id="regIdExpiry" type="date" class="field-control field-control--light" required />
+                </div>
+
+                <div class="field-group" style="grid-column: 1 / -1;">
                   <label for="regLicenceNumber" style="color: var(--color-text-primary);">Driving Licence No.</label>
                   <input id="regLicenceNumber" type="text" class="field-control field-control--light" />
                 </div>
@@ -92,6 +115,42 @@
       `
     });
 
+    const countries = [
+      'Afghanistan','Albania','Algeria','Andorra','Angola','Argentina','Armenia','Australia','Austria','Azerbaijan',
+      'Bahamas','Bahrain','Bangladesh','Barbados','Belarus','Belgium','Belize','Benin','Bhutan','Bolivia','Bosnia and Herzegovina','Botswana','Brazil','Brunei','Bulgaria','Burkina Faso','Burundi',
+      'Cambodia','Cameroon','Canada','Cape Verde','Central African Republic','Chad','Chile','China','Colombia','Comoros','Costa Rica','Croatia','Cuba','Cyprus','Czech Republic',
+      'Democratic Republic of the Congo','Denmark','Djibouti','Dominican Republic',
+      'Ecuador','Egypt','El Salvador','Equatorial Guinea','Estonia','Eswatini','Ethiopia',
+      'Fiji','Finland','France',
+      'Gabon','Gambia','Georgia','Germany','Ghana','Greece','Guatemala','Guinea','Guyana',
+      'Haiti','Honduras','Hong Kong','Hungary',
+      'Iceland','India','Indonesia','Iran','Iraq','Ireland','Israel','Italy','Ivory Coast',
+      'Jamaica','Japan','Jordan',
+      'Kazakhstan','Kenya','Kosovo','Kuwait','Kyrgyzstan',
+      'Laos','Latvia','Lebanon','Lesotho','Liberia','Libya','Liechtenstein','Lithuania','Luxembourg',
+      'Madagascar','Malawi','Malaysia','Maldives','Mali','Malta','Mauritania','Mauritius','Mexico','Moldova','Monaco','Mongolia','Montenegro','Morocco','Mozambique','Myanmar',
+      'Namibia','Nepal','Netherlands','New Zealand','Nicaragua','Niger','Nigeria','North Korea','North Macedonia','Norway',
+      'Oman',
+      'Pakistan','Palestine','Panama','Papua New Guinea','Paraguay','Peru','Philippines','Poland','Portugal',
+      'Qatar',
+      'Romania','Russia','Rwanda',
+      'Saudi Arabia','Senegal','Serbia','Sierra Leone','Singapore','Slovakia','Slovenia','Somalia','South Africa','South Korea','South Sudan','Spain','Sri Lanka','Sudan','Sweden','Switzerland','Syria',
+      'Taiwan','Tajikistan','Tanzania','Thailand','Tunisia','Turkey','Turkmenistan',
+      'Uganda','Ukraine','United Arab Emirates','United Kingdom','United States','Uruguay','Uzbekistan',
+      'Venezuela','Vietnam',
+      'Yemen',
+      'Zambia','Zimbabwe'
+    ];
+
+    const nationalitySelect = document.getElementById('regNationality');
+    const idCountrySelect = document.getElementById('regIdCountry');
+    countries.forEach((country) => {
+      nationalitySelect.add(new Option(country, country));
+      idCountrySelect.add(new Option(country, country));
+    });
+
+    document.getElementById('regIdExpiry').min = new Date().toISOString().split('T')[0];
+
     document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const feedback = document.getElementById('registerFeedback');
@@ -115,7 +174,10 @@
           email: document.getElementById('regEmail').value,
           phone: document.getElementById('regPhone').value,
           nationality: document.getElementById('regNationality').value,
+          idType: document.getElementById('regIdType').value,
+          idCountry: document.getElementById('regIdCountry').value,
           idOrPassport: document.getElementById('regIdNumber').value,
+          idExpiry: document.getElementById('regIdExpiry').value,
           licenceNumber: document.getElementById('regLicenceNumber').value,
           password
         });

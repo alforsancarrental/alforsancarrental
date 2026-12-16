@@ -18,6 +18,10 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   phone TEXT,
   nationality TEXT,
   emirates_id_or_passport TEXT,
+  identity_type TEXT CHECK (identity_type IN ('passport', 'emirates_id')),
+  identity_country_issued TEXT,
+  identity_number TEXT,
+  identity_expiry DATE,
   driving_licence_number TEXT,
   driving_licence_expiry DATE,
   preferred_language TEXT NOT NULL DEFAULT 'en' CHECK (preferred_language IN ('en', 'ar')),
@@ -59,12 +63,23 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, full_name, email, phone)
+  INSERT INTO public.profiles (
+    id, full_name, email, phone, nationality, emirates_id_or_passport,
+    identity_type, identity_country_issued, identity_number, identity_expiry,
+    driving_licence_number
+  )
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email, '@', 1)),
     NEW.email,
-    NEW.raw_user_meta_data->>'phone'
+    NEW.raw_user_meta_data->>'phone',
+    NEW.raw_user_meta_data->>'nationality',
+    NEW.raw_user_meta_data->>'emirates_id_or_passport',
+    NULLIF(NEW.raw_user_meta_data->>'identity_type', ''),
+    NEW.raw_user_meta_data->>'identity_country_issued',
+    NEW.raw_user_meta_data->>'identity_number',
+    NULLIF(NEW.raw_user_meta_data->>'identity_expiry', '')::DATE,
+    NEW.raw_user_meta_data->>'driving_licence_number'
   )
   ON CONFLICT (id) DO NOTHING;
 

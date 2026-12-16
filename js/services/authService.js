@@ -7,7 +7,10 @@ export async function registerCustomer({
   email,
   phone,
   nationality,
+  idType,
+  idCountry,
   idOrPassport,
+  idExpiry,
   licenceNumber,
   password,
   redirectTo
@@ -23,7 +26,14 @@ export async function registerCustomer({
       emailRedirectTo: redirectTo || `${window.location.origin}/pages/login.html?verified=1`,
       data: {
         full_name: fullName.trim(),
-        phone: phone.trim()
+        phone: phone.trim(),
+        nationality: nationality?.trim() || null,
+        identity_type: idType || null,
+        identity_country_issued: idCountry?.trim() || null,
+        identity_number: idOrPassport?.trim() || null,
+        identity_expiry: idExpiry || null,
+        emirates_id_or_passport: idOrPassport?.trim() || null,
+        driving_licence_number: licenceNumber?.trim() || null
       }
     }
   });
@@ -37,6 +47,10 @@ export async function registerCustomer({
       .update({
         nationality: nationality?.trim() || null,
         emirates_id_or_passport: idOrPassport?.trim() || null,
+        identity_type: idType || null,
+        identity_country_issued: idCountry?.trim() || null,
+        identity_number: idOrPassport?.trim() || null,
+        identity_expiry: idExpiry || null,
         driving_licence_number: licenceNumber?.trim() || null
       })
       .eq('id', data.user.id);
