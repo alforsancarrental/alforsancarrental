@@ -62,6 +62,36 @@ export async function registerCustomer({
   return data;
 }
 
+export async function uploadRegistrationDocuments(userId, documents) {
+  if (!isSupabaseReady()) {
+    throw new Error('Supabase is not configured.');
+  }
+
+  const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+  for (const { documentType, file } of documents) {
+    if (!allowedTypes.has(file.type) || file.size > 5 * 1024 * 1024) {
+      throw new Error('Choose a JPG, PNG, or WebP image up to 5 MB.');
+    }
+
+    const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+    const storagePath = `${userId}/${documentType}-${Date.now()}.${extension}`;
+    const { error: uploadError } = await supabase.storage
+      .from('customer-documents')
+      .upload(storagePath, file, { upsert: false, contentType: file.type });
+
+    if (uploadError) throw uploadError;
+
+    const { error: recordError } = await supabase.from('customer_documents').insert({
+      customer_id: userId,
+      document_type: documentType,
+      storage_path: storagePath,
+      verification_status: 'pending'
+    });
+
+    if (recordError) throw recordError;
+  }
+}
+
 export async function loginUser({ email, password }) {
   if (!isSupabaseReady()) {
     throw new Error('Supabase credentials are not configured yet in js/config/env.js.');

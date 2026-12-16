@@ -15,7 +15,7 @@
 
   <script type="module">
     import { renderSubpageShell } from '../js/modules/subpage.js';
-    import { registerCustomer } from '../js/services/authService.js';
+    import { registerCustomer, uploadRegistrationDocuments } from '../js/services/authService.js';
 
     renderSubpageShell({
       title: 'Customer Registration',
@@ -80,6 +80,16 @@
                   <input id="regIdExpiry" type="date" class="field-control field-control--light" required />
                 </div>
 
+                <div class="field-group" style="grid-column: 1 / -1;">
+                  <label id="regIdentityImageLabel" for="regIdentityImage" style="color: var(--color-text-primary);">ID Front Image</label>
+                  <input id="regIdentityImage" type="file" accept="image/jpeg,image/png,image/webp" class="field-control field-control--light" />
+                </div>
+
+                <div class="field-group" id="regIdentityBackGroup" style="grid-column: 1 / -1; display: none;">
+                  <label for="regIdentityBackImage" style="color: var(--color-text-primary);">ID Back Image *</label>
+                  <input id="regIdentityBackImage" type="file" accept="image/jpeg,image/png,image/webp" class="field-control field-control--light" />
+                </div>
+
                 <div class="field-group">
                   <label for="regLicenceNumber" style="color: var(--color-text-primary);">Driving Licence Number</label>
                   <input id="regLicenceNumber" type="text" class="field-control field-control--light" />
@@ -90,6 +100,16 @@
                   <select id="regLicenceCountry" class="field-control field-control--light">
                     <option value="">Select country</option>
                   </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="regLicenceFrontImage" style="color: var(--color-text-primary);">Driving Licence Front Image *</label>
+                  <input id="regLicenceFrontImage" type="file" accept="image/jpeg,image/png,image/webp" class="field-control field-control--light" required />
+                </div>
+
+                <div class="field-group">
+                  <label for="regLicenceBackImage" style="color: var(--color-text-primary);">Driving Licence Back Image *</label>
+                  <input id="regLicenceBackImage" type="file" accept="image/jpeg,image/png,image/webp" class="field-control field-control--light" required />
                 </div>
               </div>
 
@@ -112,6 +132,7 @@
 
               <button type="submit" id="registerSubmitBtn" class="btn btn--gold">Create ALFORSAN Account</button>
               <p id="registerFeedback" style="font-size: 0.92rem; font-weight: 500;"></p>
+              <a id="registrationPortalLink" href="../portal/dashboard.html" hidden style="color: var(--color-gold-dark); font-weight: 600;">Open Customer Portal to upload documents</a>
 
               <p style="font-size: 0.88rem; color: var(--color-text-secondary); text-align: center;">
                 Already registered? <a href="login.html" style="color: var(--color-gold-dark); font-weight: 600;">Sign In</a>
@@ -162,11 +183,26 @@
 
     const idTypeSelect = document.getElementById('regIdType');
     const idNumberLabel = document.getElementById('regIdNumberLabel');
+    const identityImageLabel = document.getElementById('regIdentityImageLabel');
+    const identityBackGroup = document.getElementById('regIdentityBackGroup');
+    const identityImageInput = document.getElementById('regIdentityImage');
+    const identityBackInput = document.getElementById('regIdentityBackImage');
     const updateIdNumberLabel = () => {
       idNumberLabel.textContent = idTypeSelect.value === 'passport' ? 'Passport Number *' : 'ID Number *';
     };
+    const updateIdentityImageFields = () => {
+      const isPassport = idTypeSelect.value === 'passport';
+      const isId = idTypeSelect.value === 'id';
+      identityImageLabel.textContent = isPassport ? 'Passport Image *' : 'ID Front Image *';
+      identityImageInput.required = isPassport || isId;
+      identityBackGroup.style.display = isId ? 'flex' : 'none';
+      identityBackInput.required = isId;
+      if (isPassport) identityBackInput.value = '';
+    };
     idTypeSelect.addEventListener('change', updateIdNumberLabel);
+    idTypeSelect.addEventListener('change', updateIdentityImageFields);
     updateIdNumberLabel();
+    updateIdentityImageFields();
 
     document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -174,10 +210,23 @@
       const btn = document.getElementById('registerSubmitBtn');
       const password = document.getElementById('regPassword').value;
       const confirm = document.getElementById('regConfirmPassword').value;
+      const identityImage = document.getElementById('regIdentityImage').files?.[0];
+      const identityBackImage = document.getElementById('regIdentityBackImage').files?.[0];
+      const licenceFrontImage = document.getElementById('regLicenceFrontImage').files?.[0];
+      const licenceBackImage = document.getElementById('regLicenceBackImage').files?.[0];
+      const idType = idTypeSelect.value;
 
       if (password !== confirm) {
         feedback.style.color = 'var(--color-danger)';
         feedback.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      const identityImages = idType === 'passport' ? [identityImage] : [identityImage, identityBackImage];
+      const documentImages = [...identityImages, licenceFrontImage, licenceBackImage];
+      if (documentImages.some((file) => !file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+        feedback.style.color = 'var(--color-danger)';
+        feedback.textContent = 'Choose a JPG, PNG, or WebP image up to 5 MB for each document.';
         return;
       }
 
@@ -200,16 +249,33 @@
           password
         });
 
-        feedback.style.color = 'var(--color-success)';
         if (result?.session) {
-          feedback.textContent = 'Registration complete! Redirecting to your Customer Portal...';
+          try {
+            await uploadRegistrationDocuments(result.user.id, [
+              ...(idType === 'passport'
+                ? [{ documentType: 'passport', file: identityImage }]
+                : [
+                    { documentType: 'id_front', file: identityImage },
+                    { documentType: 'id_back', file: identityBackImage }
+                  ]),
+              { documentType: 'driving_licence_front', file: licenceFrontImage },
+              { documentType: 'driving_licence_back', file: licenceBackImage }
+            ]);
+          } catch (uploadError) {
+            feedback.style.color = 'var(--color-danger)';
+            feedback.textContent = `Account created, but document upload failed: ${uploadError.message}. Sign in and retry from Customer Portal > Documents.`;
+            document.getElementById('registrationPortalLink').hidden = false;
+            return;
+          }
+
+          feedback.style.color = 'var(--color-success)';
+          feedback.textContent = 'Registration and document uploads complete! Redirecting to your Customer Portal...';
           setTimeout(() => {
             window.location.href = '../portal/dashboard.html';
           }, 1100);
         } else {
-          feedback.textContent = 'Registration successful! Please check your email inbox to verify your address before signing in.';
-          e.target.reset();
-          btn.disabled = false;
+          feedback.style.color = 'var(--color-success)';
+          feedback.textContent = 'Registration successful! Verify your email, then sign in and upload the images from Customer Portal > Documents.';
         }
       } catch (err) {
         feedback.style.color = 'var(--color-danger)';

@@ -333,7 +333,7 @@ CREATE TABLE IF NOT EXISTS public.security_deposits (
 CREATE TABLE IF NOT EXISTS public.customer_documents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   customer_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  document_type TEXT NOT NULL CHECK (document_type IN ('driving_licence_front', 'driving_licence_back', 'emirates_id', 'passport', 'idp')),
+  document_type TEXT NOT NULL CHECK (document_type IN ('driving_licence_front', 'driving_licence_back', 'id_front', 'id_back', 'id', 'emirates_id', 'passport', 'idp')),
   storage_path TEXT NOT NULL,
   verification_status TEXT NOT NULL DEFAULT 'pending' CHECK (verification_status IN ('pending', 'verified', 'rejected')),
   rejection_reason TEXT,
