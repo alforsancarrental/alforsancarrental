@@ -18,11 +18,12 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   phone TEXT,
   nationality TEXT,
   emirates_id_or_passport TEXT,
-  identity_type TEXT CHECK (identity_type IN ('passport', 'emirates_id')),
+  identity_type TEXT CHECK (identity_type IN ('passport', 'id')),
   identity_country_issued TEXT,
   identity_number TEXT,
   identity_expiry DATE,
   driving_licence_number TEXT,
+  driving_licence_country_issued TEXT,
   driving_licence_expiry DATE,
   preferred_language TEXT NOT NULL DEFAULT 'en' CHECK (preferred_language IN ('en', 'ar')),
   preferred_currency TEXT NOT NULL DEFAULT 'AED' CHECK (preferred_currency IN ('AED', 'USD', 'EUR', 'GBP', 'IQD')),
@@ -66,7 +67,7 @@ BEGIN
   INSERT INTO public.profiles (
     id, full_name, email, phone, nationality, emirates_id_or_passport,
     identity_type, identity_country_issued, identity_number, identity_expiry,
-    driving_licence_number
+    driving_licence_number, driving_licence_country_issued
   )
   VALUES (
     NEW.id,
@@ -79,7 +80,8 @@ BEGIN
     NEW.raw_user_meta_data->>'identity_country_issued',
     NEW.raw_user_meta_data->>'identity_number',
     NULLIF(NEW.raw_user_meta_data->>'identity_expiry', '')::DATE,
-    NEW.raw_user_meta_data->>'driving_licence_number'
+    NEW.raw_user_meta_data->>'driving_licence_number',
+    NEW.raw_user_meta_data->>'driving_licence_country_issued'
   )
   ON CONFLICT (id) DO NOTHING;
 

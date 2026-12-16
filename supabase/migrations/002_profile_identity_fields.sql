@@ -2,7 +2,8 @@ ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS identity_type TEXT,
   ADD COLUMN IF NOT EXISTS identity_country_issued TEXT,
   ADD COLUMN IF NOT EXISTS identity_number TEXT,
-  ADD COLUMN IF NOT EXISTS identity_expiry DATE;
+  ADD COLUMN IF NOT EXISTS identity_expiry DATE,
+  ADD COLUMN IF NOT EXISTS driving_licence_country_issued TEXT;
 
 DO $$
 BEGIN
@@ -14,7 +15,7 @@ BEGIN
   ) THEN
     ALTER TABLE public.profiles
       ADD CONSTRAINT profiles_identity_type_check
-      CHECK (identity_type IN ('passport', 'emirates_id'));
+      CHECK (identity_type IN ('passport', 'id'));
   END IF;
 END $$;
 
@@ -27,7 +28,7 @@ BEGIN
   INSERT INTO public.profiles (
     id, full_name, email, phone, nationality, emirates_id_or_passport,
     identity_type, identity_country_issued, identity_number, identity_expiry,
-    driving_licence_number
+    driving_licence_number, driving_licence_country_issued
   )
   VALUES (
     NEW.id,
@@ -40,7 +41,8 @@ BEGIN
     NEW.raw_user_meta_data->>'identity_country_issued',
     NEW.raw_user_meta_data->>'identity_number',
     NULLIF(NEW.raw_user_meta_data->>'identity_expiry', '')::DATE,
-    NEW.raw_user_meta_data->>'driving_licence_number'
+    NEW.raw_user_meta_data->>'driving_licence_number',
+    NEW.raw_user_meta_data->>'driving_licence_country_issued'
   )
   ON CONFLICT (id) DO NOTHING;
 

@@ -12,6 +12,7 @@ export async function registerCustomer({
   idOrPassport,
   idExpiry,
   licenceNumber,
+  licenceCountry,
   password,
   redirectTo
 }) {
@@ -33,7 +34,8 @@ export async function registerCustomer({
         identity_number: idOrPassport?.trim() || null,
         identity_expiry: idExpiry || null,
         emirates_id_or_passport: idOrPassport?.trim() || null,
-        driving_licence_number: licenceNumber?.trim() || null
+        driving_licence_number: licenceNumber?.trim() || null,
+        driving_licence_country_issued: licenceCountry?.trim() || null
       }
     }
   });
@@ -51,7 +53,8 @@ export async function registerCustomer({
         identity_country_issued: idCountry?.trim() || null,
         identity_number: idOrPassport?.trim() || null,
         identity_expiry: idExpiry || null,
-        driving_licence_number: licenceNumber?.trim() || null
+        driving_licence_number: licenceNumber?.trim() || null,
+        driving_licence_country_issued: licenceCountry?.trim() || null
       })
       .eq('id', data.user.id);
   }

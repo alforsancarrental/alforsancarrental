@@ -59,7 +59,7 @@
                   <select id="regIdType" class="field-control field-control--light" required>
                     <option value="">Select ID type</option>
                     <option value="passport">Passport</option>
-                    <option value="emirates_id">Emirates ID</option>
+                    <option value="id">ID</option>
                   </select>
                 </div>
 
@@ -71,7 +71,7 @@
                 </div>
 
                 <div class="field-group">
-                  <label for="regIdNumber" style="color: var(--color-text-primary);">ID Number *</label>
+                  <label id="regIdNumberLabel" for="regIdNumber" style="color: var(--color-text-primary);">ID Number *</label>
                   <input id="regIdNumber" type="text" class="field-control field-control--light" required />
                 </div>
 
@@ -80,9 +80,16 @@
                   <input id="regIdExpiry" type="date" class="field-control field-control--light" required />
                 </div>
 
-                <div class="field-group" style="grid-column: 1 / -1;">
-                  <label for="regLicenceNumber" style="color: var(--color-text-primary);">Driving Licence No.</label>
+                <div class="field-group">
+                  <label for="regLicenceNumber" style="color: var(--color-text-primary);">Driving Licence Number</label>
                   <input id="regLicenceNumber" type="text" class="field-control field-control--light" />
+                </div>
+
+                <div class="field-group">
+                  <label for="regLicenceCountry" style="color: var(--color-text-primary);">Driving Licence Country of Issue</label>
+                  <select id="regLicenceCountry" class="field-control field-control--light">
+                    <option value="">Select country</option>
+                  </select>
                 </div>
               </div>
 
@@ -144,12 +151,22 @@
 
     const nationalitySelect = document.getElementById('regNationality');
     const idCountrySelect = document.getElementById('regIdCountry');
+    const licenceCountrySelect = document.getElementById('regLicenceCountry');
     countries.forEach((country) => {
       nationalitySelect.add(new Option(country, country));
       idCountrySelect.add(new Option(country, country));
+      licenceCountrySelect.add(new Option(country, country));
     });
 
     document.getElementById('regIdExpiry').min = new Date().toISOString().split('T')[0];
+
+    const idTypeSelect = document.getElementById('regIdType');
+    const idNumberLabel = document.getElementById('regIdNumberLabel');
+    const updateIdNumberLabel = () => {
+      idNumberLabel.textContent = idTypeSelect.value === 'passport' ? 'Passport Number *' : 'ID Number *';
+    };
+    idTypeSelect.addEventListener('change', updateIdNumberLabel);
+    updateIdNumberLabel();
 
     document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -179,6 +196,7 @@
           idOrPassport: document.getElementById('regIdNumber').value,
           idExpiry: document.getElementById('regIdExpiry').value,
           licenceNumber: document.getElementById('regLicenceNumber').value,
+          licenceCountry: document.getElementById('regLicenceCountry').value,
           password
         });
 
