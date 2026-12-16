@@ -227,6 +227,10 @@ function normalizeVehicle(row) {
   };
 }
 
+export function getPreviewVehicles() {
+  return PREVIEW_CATALOG.map(normalizeVehicle);
+}
+
 export async function fetchVehicles(filters = {}) {
   let vehicles = [];
 
@@ -247,12 +251,12 @@ export async function fetchVehicles(filters = {}) {
     const { data, error } = await query;
     if (error) {
       console.error('Supabase fetchVehicles error:', error.message);
-      vehicles = PREVIEW_CATALOG.map(normalizeVehicle);
+      vehicles = getPreviewVehicles();
     } else {
       vehicles = (data || []).map(normalizeVehicle);
     }
   } else {
-    vehicles = PREVIEW_CATALOG.map(normalizeVehicle);
+    vehicles = getPreviewVehicles();
   }
 
   return applyClientFilters(vehicles, filters);

@@ -184,7 +184,7 @@
         <div class="section-header">
           <span class="section-eyebrow">Handpicked Selection</span>
           <h2 class="section-title">Featured Vehicles</h2>
-          <p class="section-subtitle">Live pricing updates automatically when you switch currencies or rental durations.</p>
+          <p class="section-subtitle">Explore available vehicles with clear daily pricing and carefully selected details.</p>
         </div>
 
         <div class="grid-3" id="featuredVehiclesGrid"></div>
@@ -420,6 +420,7 @@
 
   <script type="module">
     import { initNavbar, formatPrice } from './js/modules/navbar.js';
+    import { fetchVehicles, getPreviewVehicles } from './js/services/vehicleService.js';
 
     initNavbar();
 
@@ -446,44 +447,107 @@
       window.location.href = `pages/cars.html?${params.toString()}`;
     });
 
-    // Starter featured showcase (replaced by live Supabase query in Stage 3)
-    const featuredShowcase = [
-      { id: 'v-suv-1', name: 'Executive Full-Size SUV', category: 'SUV', seats: 7, transmission: 'Automatic', fuel: 'Petrol', dailyAED: 650 },
-      { id: 'v-sed-1', name: 'Prestige Luxury Saloon', category: 'Luxury', seats: 5, transmission: 'Automatic', fuel: 'Hybrid', dailyAED: 890 },
-      { id: 'v-spt-1', name: 'Aero GT Performance Coupe', category: 'Sports', seats: 2, transmission: 'Automatic', fuel: 'Petrol', dailyAED: 1150 }
-    ];
+    const categoryPhotos = {
+      SUV: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=85',
+      Luxury: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85',
+      Sedan: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=85',
+      Sports: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=85',
+      Convertible: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85',
+      default: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=85'
+    };
+
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[character]);
+
+    const selectFeaturedVehicles = (vehicles) => [
+      ...vehicles.filter((vehicle) => vehicle.is_featured),
+      ...vehicles.filter((vehicle) => !vehicle.is_featured)
+    ].slice(0, 3);
+
+    let featuredVehicles = selectFeaturedVehicles(
+      getPreviewVehicles().filter((vehicle) => vehicle.is_available)
+    );
 
     function renderFeatured() {
       const container = document.getElementById('featuredVehiclesGrid');
       if (!container) return;
-      container.innerHTML = featuredShowcase.map((car) => `
-        <article class="card-surface vehicle-card">
-          <div class="vehicle-card__media">
-            <span class="vehicle-card__badge">${car.category}</span>
-            <span>ALFORSAN ${car.category}</span>
+      if (featuredVehicles.length === 0) {
+        container.innerHTML = `
+          <div class="featured-vehicles__message">
+            <p>Our next available vehicles are being prepared.</p>
+            <a href="pages/cars.html">Browse the full fleet</a>
           </div>
-          <div class="vehicle-card__body">
-            <h3 style="font-family: var(--font-display); font-size: 1.15rem;">${car.name}</h3>
-            <div class="vehicle-card__specs">
-              <span>${car.seats} Seats</span>
-              <span>•</span>
-              <span>${car.transmission}</span>
-              <span>•</span>
-              <span>${car.fuel}</span>
+        `;
+        return;
+      }
+
+      container.innerHTML = featuredVehicles.map((car) => {
+        const category = escapeHtml(car.category_name);
+        const carName = escapeHtml(car.name);
+        const manufacturer = escapeHtml(car.manufacturer);
+        const model = escapeHtml(car.model);
+        const year = escapeHtml(car.year);
+        const photo = car.images?.find((image) => image.is_primary)?.image_url
+          || car.images?.[0]?.image_url
+          || categoryPhotos[car.category_name]
+          || categoryPhotos.default;
+        const imageUrl = /^https?:\/\//i.test(photo) ? escapeHtml(photo) : categoryPhotos.default;
+        const detailId = encodeURIComponent(car.id || car.slug);
+
+        return `
+          <article class="card-surface vehicle-card">
+            <div class="vehicle-card__media">
+              <span class="vehicle-card__badge">${category} · ${year}</span>
+              <span class="vehicle-card__media-fallback" aria-hidden="true">ALFORSAN ${category}</span>
+              <img class="vehicle-card__image" src="${imageUrl}" alt="${carName}" loading="lazy" decoding="async" />
             </div>
-            <div class="vehicle-card__footer">
-              <div>
-                <div class="price-tag__amount">${formatPrice(car.dailyAED)}</div>
-                <div class="price-tag__unit">per day</div>
+            <div class="vehicle-card__body">
+              <div class="vehicle-card__identity">
+                <div>
+                  <span class="vehicle-card__brand">${manufacturer} ${model}</span>
+                  <h3 class="vehicle-card__name">${carName}</h3>
+                </div>
+                <span class="vehicle-card__availability">Available</span>
               </div>
-              <a href="pages/car-details.html?id=${car.id}" class="btn btn--gold" style="padding: 0.6rem 1.1rem;">Details &amp; Book</a>
+              <div class="vehicle-card__specs">
+                <span>${escapeHtml(car.seats)} seats</span>
+                <span>${escapeHtml(car.transmission)}</span>
+                <span>${escapeHtml(car.fuel_type)}</span>
+              </div>
+              <div class="vehicle-card__footer">
+                <div>
+                  <div class="price-tag__amount">${formatPrice(car.daily_rate_aed)}</div>
+                  <div class="price-tag__unit">per day</div>
+                </div>
+                <a href="pages/car-details.html?id=${detailId}" class="btn btn--gold" style="padding: 0.6rem 1.1rem;">View details</a>
+              </div>
             </div>
-          </div>
-        </article>
-      `).join('');
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.vehicle-card__image').forEach((image) => {
+        image.addEventListener('error', () => image.remove(), { once: true });
+      });
+    }
+
+    async function loadFeaturedVehicles() {
+      try {
+        const vehicles = await fetchVehicles({ onlyAvailable: true });
+        featuredVehicles = selectFeaturedVehicles(vehicles);
+      } catch (error) {
+        console.error('Unable to load homepage vehicles:', error);
+      }
+      renderFeatured();
     }
 
     renderFeatured();
+    void loadFeaturedVehicles();
     window.addEventListener('alforsan:currencyChange', renderFeatured);
 
     // FAQ Accordion toggle
