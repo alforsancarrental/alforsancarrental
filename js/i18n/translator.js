@@ -26,6 +26,13 @@ function getTextTranslation(text, translations) {
   const seats = text.match(/^(\d+) seats$/i);
   if (seats) return `${seats[1]} مقاعد`;
 
+  const bags = text.match(/^(\d+)\s+Bags?$/i);
+  if (bags) {
+    const count = Number(bags[1]);
+    const label = count === 1 ? 'حقيبة' : count === 2 ? 'حقيبتان' : 'حقائب';
+    return `${bags[1]} ${label}`;
+  }
+
   const vehicleClass = text.match(/^(.+) · (\d{4})$/);
   if (vehicleClass && Object.prototype.hasOwnProperty.call(translations, vehicleClass[1])) {
     return `${translations[vehicleClass[1]]} · ${vehicleClass[2]}`;
@@ -36,15 +43,20 @@ function getTextTranslation(text, translations) {
     return `${translations[vehicleClassWithBullet[1]]} • ${vehicleClassWithBullet[2]}`;
   }
 
-  const dailyPrice = text.match(/^(.+)\/day$/i);
-  if (dailyPrice) return `${dailyPrice[1]} / يوم`;
-
   const extraDistancePrice = text.match(/^(.+) \/ km$/i);
   if (extraDistancePrice) return `${extraDistancePrice[1]} / كم`;
 
-  const brandedCategory = text.match(/^ALFORSAN (.+)$/);
-  if (brandedCategory && Object.prototype.hasOwnProperty.call(translations, brandedCategory[1])) {
-    return `الفرسان ${translations[brandedCategory[1]]}`;
+  const mileage = text.match(/^(\d+)\s+km\s*\/\s*day$/i);
+  if (mileage) return `${mileage[1]} كم / يوم`;
+
+  const dailyPrice = text.match(/^(.+)\/day$/i);
+  if (dailyPrice) return `${dailyPrice[1]} / يوم`;
+
+  const brandedCategory = text.match(/^ALFORSAN (.+)$/i);
+  if (brandedCategory) {
+    const category = brandedCategory[1].replace(/\s+and\s+/i, ' & ').toLowerCase();
+    const categoryKey = Object.keys(translations).find((key) => key.toLowerCase() === category);
+    if (categoryKey) return `الفرسان ${translations[categoryKey]}`;
   }
 
   const doors = text.match(/^(\d+) Doors$/);
@@ -52,9 +64,6 @@ function getTextTranslation(text, translations) {
 
   const suitcases = text.match(/^(\d+) Suitcases$/);
   if (suitcases) return `${suitcases[1]} حقائب`;
-
-  const mileage = text.match(/^(\d+) km \/ day$/);
-  if (mileage) return `${mileage[1]} كم / يوم`;
 
   const bookingCount = text.match(/^(\d+) Bookings$/);
   if (bookingCount) return `${bookingCount[1]} حجوزات`;
@@ -136,14 +145,18 @@ function getLocalizedCountryName(name) {
     const countryAliases = {
       'Cape Verde': 'CV',
       'Czech Republic': 'CZ',
+      'Bosnia and Herzegovina': 'BA',
+      'Democratic Republic of the Congo': 'CD',
       'Ivory Coast': 'CI',
       Iran: 'IR',
+      Myanmar: 'MM',
       'North Korea': 'KP',
       Russia: 'RU',
       'South Korea': 'KR',
       Syria: 'SY',
       Taiwan: 'TW',
       Tanzania: 'TZ',
+      Turkey: 'TR',
       Vietnam: 'VN'
     };
     Object.entries(countryAliases).forEach(([country, code]) => {
