@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Registration | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    import { registerCustomer } from '../js/services/authService.js';
+
+    renderSubpageShell({
+      title: 'Customer Registration',
+      eyebrow: 'Create Your ALFORSAN Profile',
+      subtitle: 'Register once for faster instant bookings, secure driving document storage, and digital invoices.',
+      bodyHtml: `
+        <section class="section section--light">
+          <div class="container" style="max-width: 660px;">
+            <form id="registerForm" class="card-surface" style="display: flex; flex-direction: column; gap: 1.1rem;">
+              <h2 style="font-family: var(--font-display); font-size: 1.45rem;">Driver &amp; Account Details</h2>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="field-group">
+                  <label for="regFullName" style="color: var(--color-text-primary);">Full Name (as on Licence) *</label>
+                  <input id="regFullName" type="text" class="field-control field-control--light" required />
+                </div>
+
+                <div class="field-group">
+                  <label for="regPhone" style="color: var(--color-text-primary);">Mobile / WhatsApp Number *</label>
+                  <input id="regPhone" type="tel" class="field-control field-control--light" placeholder="+971 50 123 4567" required />
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="field-group">
+                  <label for="regEmail" style="color: var(--color-text-primary);">Email Address *</label>
+                  <input id="regEmail" type="email" class="field-control field-control--light" required />
+                </div>
+
+                <div class="field-group">
+                  <label for="regNationality" style="color: var(--color-text-primary);">Nationality</label>
+                  <input id="regNationality" type="text" class="field-control field-control--light" placeholder="e.g., UAE, UK, Saudi Arabia" />
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="field-group">
+                  <label for="regIdNumber" style="color: var(--color-text-primary);">Emirates ID or Passport No.</label>
+                  <input id="regIdNumber" type="text" class="field-control field-control--light" />
+                </div>
+
+                <div class="field-group">
+                  <label for="regLicenceNumber" style="color: var(--color-text-primary);">Driving Licence No.</label>
+                  <input id="regLicenceNumber" type="text" class="field-control field-control--light" />
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="field-group">
+                  <label for="regPassword" style="color: var(--color-text-primary);">Password (min 8 chars) *</label>
+                  <input id="regPassword" type="password" minlength="8" class="field-control field-control--light" required />
+                </div>
+
+                <div class="field-group">
+                  <label for="regConfirmPassword" style="color: var(--color-text-primary);">Confirm Password *</label>
+                  <input id="regConfirmPassword" type="password" minlength="8" class="field-control field-control--light" required />
+                </div>
+              </div>
+
+              <label style="display: flex; align-items: start; gap: 0.6rem; font-size: 0.88rem; cursor: pointer;">
+                <input type="checkbox" id="regTermsCheck" required style="margin-top: 0.25rem;" />
+                <span>I confirm I hold a valid driving licence and agree to the <a href="terms.html" style="color: var(--color-gold-dark); font-weight: 600;">Terms &amp; Conditions</a> and <a href="privacy.html" style="color: var(--color-gold-dark); font-weight: 600;">Privacy Policy</a>.</span>
+              </label>
+
+              <button type="submit" id="registerSubmitBtn" class="btn btn--gold">Create ALFORSAN Account</button>
+              <p id="registerFeedback" style="font-size: 0.92rem; font-weight: 500;"></p>
+
+              <p style="font-size: 0.88rem; color: var(--color-text-secondary); text-align: center;">
+                Already registered? <a href="login.html" style="color: var(--color-gold-dark); font-weight: 600;">Sign In</a>
+              </p>
+            </form>
+          </div>
+        </section>
+      `
+    });
+
+    document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('registerFeedback');
+      const btn = document.getElementById('registerSubmitBtn');
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirmPassword').value;
+
+      if (password !== confirm) {
+        feedback.style.color = 'var(--color-danger)';
+        feedback.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      btn.disabled = true;
+      feedback.style.color = 'var(--color-text-secondary)';
+      feedback.textContent = 'Creating your account...';
+
+      try {
+        const result = await registerCustomer({
+          fullName: document.getElementById('regFullName').value,
+          email: document.getElementById('regEmail').value,
+          phone: document.getElementById('regPhone').value,
+          nationality: document.getElementById('regNationality').value,
+          idOrPassport: document.getElementById('regIdNumber').value,
+          licenceNumber: document.getElementById('regLicenceNumber').value,
+          password
+        });
+
+        feedback.style.color = 'var(--color-success)';
+        if (result?.session) {
+          feedback.textContent = 'Registration complete! Redirecting to your Customer Portal...';
+          setTimeout(() => {
+            window.location.href = '../portal/dashboard.html';
+          }, 1100);
+        } else {
+          feedback.textContent = 'Registration successful! Please check your email inbox to verify your address before signing in.';
+          e.target.reset();
+          btn.disabled = false;
+        }
+      } catch (err) {
+        feedback.style.color = 'var(--color-danger)';
+        feedback.textContent = err.message || 'Registration failed.';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

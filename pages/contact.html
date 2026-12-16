@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Contact ALFORSAN',
+      eyebrow: '24/7 Reservations & Support',
+      subtitle: 'Reach our team for custom fleet quotes, airport transfers, or corporate inquiries.',
+      activeNav: 'contact',
+      bodyHtml: `
+        <section class="section">
+          <div class="container grid-3" style="grid-template-columns: 1.4fr 1fr;">
+            <form id="contactForm" class="card-surface" style="display: flex; flex-direction: column; gap: 1rem;">
+              <h2 style="font-family: var(--font-display); font-size: 1.3rem;">Send an Inquiry</h2>
+              <div class="field-group">
+                <label for="cName" style="color: var(--color-text-primary);">Full Name</label>
+                <input id="cName" type="text" class="field-control field-control--light" required />
+              </div>
+              <div class="field-group">
+                <label for="cEmail" style="color: var(--color-text-primary);">Email Address</label>
+                <input id="cEmail" type="email" class="field-control field-control--light" required />
+              </div>
+              <div class="field-group">
+                <label for="cMsg" style="color: var(--color-text-primary);">Message</label>
+                <textarea id="cMsg" rows="4" class="field-control field-control--light" required></textarea>
+              </div>
+              <button type="submit" class="btn btn--gold">Send Message</button>
+              <p id="contactStatus" style="font-size: 0.9rem; color: var(--color-success);"></p>
+            </form>
+
+            <div class="card-surface" style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <h3 style="font-family: var(--font-display);">Direct Channels</h3>
+              <p><strong>Email:</strong> reservations@alforsanrental.com</p>
+              <p><strong>WhatsApp:</strong> +971 50 000 0000</p>
+              <p><strong>Service Regions:</strong> Dubai, Sharjah, Abu Dhabi &amp; International</p>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('contactStatus').textContent = 'Thank you. Your inquiry has been logged for our reservations desk.';
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

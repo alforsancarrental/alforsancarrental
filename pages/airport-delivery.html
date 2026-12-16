@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airport Delivery | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Airport Delivery & Collection',
+      eyebrow: 'Seamless Arrivals',
+      subtitle: 'Meet your vehicle at Dubai International (DXB), Sharjah (SHJ), or Abu Dhabi Zayed International (AUH) airports.',
+      activeNav: 'services',
+      bodyHtml: `
+        <section class="section">
+          <div class="container">
+            <div class="card-surface" style="max-width: 840px; margin-inline: auto;">
+              <h2 style="font-family: var(--font-display); margin-bottom: 0.75rem;">How Airport Delivery Works</h2>
+              <p class="section-subtitle" style="margin-bottom: 1.25rem;">Enter your flight number during checkout. Our representative tracks arrival times and meets you at the designated pickup zone.</p>
+              <a href="booking.html" class="btn btn--gold">Book With Airport Delivery</a>
+            </div>
+          </div>
+        </section>
+      `
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration Dashboard | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="brand-logo">
+        <div class="brand-logo__mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2">
+            <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-logo__text">
+          <span class="brand-logo__name">ALFORSAN</span>
+          <span class="brand-logo__tagline">Admin Command</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <select id="currencySwitcher" class="nav-select" aria-label="Currency">
+          <option value="AED">AED</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="IQD">IQD</option>
+        </select>
+        <select id="languageSwitcher" class="nav-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="ar">العربية</option>
+        </select>
+        <a href="../index.html" class="btn btn--outline-gold" style="padding:0.5rem 0.95rem;">Public Site</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="dashboard-sidebar">
+      <div class="dashboard-sidebar__brand">
+        <div style="font-size:0.72rem;color:var(--color-gold-primary);text-transform:uppercase;letter-spacing:0.08em;">Operations Control</div>
+        <div id="adminActorName" style="font-weight:700;font-size:1rem;margin-top:0.2rem;">ALFORSAN Staff</div>
+        <div id="adminActorRoles" style="font-size:0.78rem;color:var(--color-text-muted-dark);"></div>
+      </div>
+
+      <button type="button" class="dash-nav-btn active" data-mod="fleet">A. Fleet Management</button>
+      <button type="button" class="dash-nav-btn" data-mod="bookings">B. Booking Management</button>
+      <button type="button" class="dash-nav-btn" data-mod="calendar">C. Availability Calendar</button>
+      <button type="button" class="dash-nav-btn" data-mod="customers">D. Customer Management</button>
+      <button type="button" class="dash-nav-btn" data-mod="finance">E. Financial Management</button>
+      <button type="button" class="dash-nav-btn" data-mod="pricing">F. Pricing Management</button>
+      <button type="button" class="dash-nav-btn" data-mod="handover">G. Handover &amp; Return</button>
+      <button type="button" class="dash-nav-btn" data-mod="staff">H. Staff Management</button>
+      <button type="button" class="dash-nav-btn" data-mod="reports">I. Reports &amp; Utilization</button>
+
+      <button type="button" id="adminLogoutBtn" class="dash-nav-btn" style="margin-top:auto;color:#FCA5A5;">Sign Out</button>
+    </aside>
+
+    <main class="dashboard-main">
+      <!-- Top KPI Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-card__label">Total Vehicles</div><div class="kpi-card__value" id="kpiTotalFleet">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Available</div><div class="kpi-card__value" id="kpiAvailableFleet">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Rented</div><div class="kpi-card__value" id="kpiRentedFleet">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Maintenance</div><div class="kpi-card__value" id="kpiMaintFleet">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Pending Bookings</div><div class="kpi-card__value" id="kpiPendingBookings">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Confirmed Bookings</div><div class="kpi-card__value" id="kpiConfirmedBookings">0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Monthly Revenue</div><div class="kpi-card__value" id="kpiMonthlyRev">AED 0</div></div>
+        <div class="kpi-card"><div class="kpi-card__label">Outstanding Balance</div><div class="kpi-card__value" id="kpiOutstanding">AED 0</div></div>
+      </div>
+
+      <!-- MODULE A: FLEET MANAGEMENT -->
+      <section id="mod-fleet" class="admin-mod">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">A. Fleet Management</h2>
+        <form id="addVehicleForm" class="card-surface" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.85rem;margin-bottom:1.5rem;">
+          <div class="field-group">
+            <label for="vName" style="color:var(--color-text-primary);">Vehicle Name *</label>
+            <input id="vName" type="text" class="field-control field-control--light" required placeholder="e.g., Executive SUV" />
+          </div>
+          <div class="field-group">
+            <label for="vManufacturer" style="color:var(--color-text-primary);">Manufacturer *</label>
+            <input id="vManufacturer" type="text" class="field-control field-control--light" required />
+          </div>
+          <div class="field-group">
+            <label for="vModel" style="color:var(--color-text-primary);">Model *</label>
+            <input id="vModel" type="text" class="field-control field-control--light" required />
+          </div>
+          <div class="field-group">
+            <label for="vYear" style="color:var(--color-text-primary);">Year *</label>
+            <input id="vYear" type="number" min="2018" max="2030" value="2026" class="field-control field-control--light" required />
+          </div>
+          <div class="field-group">
+            <label for="vCategory" style="color:var(--color-text-primary);">Category *</label>
+            <select id="vCategory" class="field-control field-control--light"></select>
+          </div>
+          <div class="field-group">
+            <label for="vSeats" style="color:var(--color-text-primary);">Seats</label>
+            <input id="vSeats" type="number" min="2" max="15" value="5" class="field-control field-control--light" />
+          </div>
+          <div class="field-group">
+            <label for="vDailyRate" style="color:var(--color-text-primary);">Daily Rate (AED) *</label>
+            <input id="vDailyRate" type="number" min="50" step="10" value="450" class="field-control field-control--light" required />
+          </div>
+          <div class="field-group">
+            <label for="vDeposit" style="color:var(--color-text-primary);">Deposit (AED)</label>
+            <input id="vDeposit" type="number" min="0" step="50" value="2000" class="field-control field-control--light" />
+          </div>
+          <div style="grid-column:1 / -1;display:flex;align-items:center;gap:1rem;">
+            <button type="submit" class="btn btn--gold">+ Add Vehicle to Fleet</button>
+            <span id="fleetActionFeedback" style="font-size:0.88rem;"></span>
+          </div>
+        </form>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Vehicle</th>
+                <th>Category</th>
+                <th>Daily Rate</th>
+                <th>Status</th>
+                <th>Photo Upload</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminFleetBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE B: BOOKING MANAGEMENT -->
+      <section id="mod-bookings" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">B. Booking Management</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ref</th>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Dates</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Workflow</th>
+              </tr>
+            </thead>
+            <tbody id="adminBookingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE C: AVAILABILITY CALENDAR -->
+      <section id="mod-calendar" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">C. Availability &amp; Reservation Schedule</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Vehicle</th>
+                <th>Current Status</th>
+                <th>Reserved Window</th>
+                <th>Booking Ref</th>
+                <th>Booking Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminCalendarBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE D: CUSTOMER MANAGEMENT -->
+      <section id="mod-customers" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">D. Customer Records</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Licence / ID</th>
+                <th>Verified</th>
+              </tr>
+            </thead>
+            <tbody id="adminCustomersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE E: FINANCIAL MANAGEMENT -->
+      <section id="mod-finance" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">E. Payments, Balances &amp; Security Deposits</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>Gateway</th>
+                <th>Amount Due</th>
+                <th>Amount Paid</th>
+                <th>Outstanding</th>
+                <th>Deposit Hold</th>
+              </tr>
+            </thead>
+            <tbody id="adminFinanceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE F: PRICING MANAGEMENT -->
+      <section id="mod-pricing" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">F. Additional Services &amp; Coupons</h2>
+        <div class="grid-3" style="grid-template-columns:1.3fr 1fr;margin-bottom:1.5rem;">
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Type</th>
+                  <th>Price (AED)</th>
+                  <th>Save</th>
+                </tr>
+              </thead>
+              <tbody id="adminServicesBody"></tbody>
+            </table>
+          </div>
+
+          <form id="createCouponForm" class="card-surface" style="display:flex;flex-direction:column;gap:0.85rem;">
+            <h3 style="font-family:var(--font-display);">Create Promo Coupon</h3>
+            <input id="coupCode" type="text" class="field-control field-control--light" placeholder="CODE (e.g. UAE20)" required />
+            <input id="coupDiscount" type="number" min="1" max="90" class="field-control field-control--light" placeholder="Discount %" required />
+            <input id="coupMinDays" type="number" min="1" value="1" class="field-control field-control--light" placeholder="Minimum Rental Days" />
+            <button type="submit" class="btn btn--gold">Create Coupon</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- MODULE G: HANDOVER & RETURN -->
+      <section id="mod-handover" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">G. Vehicle Handover &amp; Return Inspection</h2>
+        <form id="inspectionForm" class="card-surface" style="max-width:720px;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="field-group">
+            <label for="inspBookingId" style="color:var(--color-text-primary);">Select Booking</label>
+            <select id="inspBookingId" class="field-control field-control--light"></select>
+          </div>
+          <div class="field-group">
+            <label for="inspStage" style="color:var(--color-text-primary);">Inspection Stage</label>
+            <select id="inspStage" class="field-control field-control--light">
+              <option value="handover">Pickup Handover</option>
+              <option value="return">Return Inspection</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="inspOdometer" style="color:var(--color-text-primary);">Odometer Reading (km) *</label>
+            <input id="inspOdometer" type="number" min="0" class="field-control field-control--light" required />
+          </div>
+          <div class="field-group">
+            <label for="inspFuel" style="color:var(--color-text-primary);">Fuel / Battery Level (%) *</label>
+            <input id="inspFuel" type="number" min="0" max="100" value="100" class="field-control field-control--light" required />
+          </div>
+          <div class="field-group" style="grid-column:1 / -1;">
+            <label for="inspNotes" style="color:var(--color-text-primary);">Exterior / Interior Condition &amp; Damage Notes</label>
+            <textarea id="inspNotes" rows="2" class="field-control field-control--light"></textarea>
+          </div>
+          <div class="field-group" style="grid-column:1 / -1;">
+            <label for="inspPhotoUrl" style="color:var(--color-text-primary);">Damage / Handover Photo URL (Optional)</label>
+            <input id="inspPhotoUrl" type="url" class="field-control field-control--light" placeholder="https://..." />
+          </div>
+          <div style="grid-column:1 / -1;">
+            <button type="submit" class="btn btn--gold">Save Inspection Report</button>
+            <span id="inspFeedback" style="margin-inline-start:0.85rem;font-size:0.9rem;"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- MODULE H: STAFF MANAGEMENT -->
+      <section id="mod-staff" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">H. Staff Roles &amp; Permissions</h2>
+        <form id="assignRoleForm" class="card-surface" style="display:flex;flex-wrap:wrap;gap:0.85rem;align-items:end;margin-bottom:1.25rem;">
+          <div class="field-group" style="min-width:260px;">
+            <label for="roleUserSelect" style="color:var(--color-text-primary);">Select User</label>
+            <select id="roleUserSelect" class="field-control field-control--light"></select>
+          </div>
+          <div class="field-group">
+            <label for="roleNameSelect" style="color:var(--color-text-primary);">Role</label>
+            <select id="roleNameSelect" class="field-control field-control--light">
+              <option value="reservation_staff">Reservation Staff</option>
+              <option value="finance_staff">Finance Staff</option>
+              <option value="admin">Administrator</option>
+              <option value="customer">Customer</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--gold">Assign Role</button>
+        </form>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Staff / User</th>
+                <th>Email</th>
+                <th>Assigned Role</th>
+              </tr>
+            </thead>
+            <tbody id="adminRolesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODULE I: REPORTS -->
+      <section id="mod-reports" class="admin-mod" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">I. Revenue &amp; Fleet Utilization Reports</h2>
+        <div class="grid-3" id="adminReportsGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initNavbar, formatPrice } from '../js/modules/navbar.js';
+    import { requireAuth, logoutUser } from '../js/services/authService.js';
+    import { isSupabaseReady } from '../js/config/supabaseClient.js';
+    import {
+      fetchCategoriesMap,
+      fetchAllFleetAdmin,
+      createVehicleAdmin,
+      updateVehicleStatusAdmin,
+      updateVehicleDailyRateAdmin,
+      uploadVehiclePhotoAdmin,
+      fetchAllBookingsAdmin,
+      updateBookingStatusAdmin,
+      fetchCustomersAdmin,
+      fetchServicesAndCouponsAdmin,
+      upsertServicePriceAdmin,
+      createCouponAdmin,
+      recordVehicleInspectionAdmin,
+      fetchStaffRolesAdmin,
+      assignUserRoleAdmin
+    } from '../js/services/adminService.js';
+
+    initNavbar();
+
+    let authCtx = null;
+    if (isSupabaseReady()) {
+      authCtx = await requireAuth({ redirectLogin: '../pages/login.html', staffOnly: true });
+      if (!authCtx) throw new Error('Unauthorized or redirecting');
+    }
+
+    const actorId = authCtx?.user?.id || null;
+    if (authCtx?.profile) {
+      document.getElementById('adminActorName').textContent = authCtx.profile.full_name || 'Admin';
+      document.getElementById('adminActorRoles').textContent = `Roles: ${(authCtx.roles || []).join(', ')}`;
+    }
+
+    // Module tab navigation
+    document.querySelectorAll('.dash-nav-btn[data-mod]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dash-nav-btn[data-mod]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.admin-mod').forEach((sec) => (sec.style.display = 'none'));
+        document.getElementById(`mod-${btn.dataset.mod}`).style.display = 'block';
+      });
+    });
+
+    document.getElementById('adminLogoutBtn')?.addEventListener('click', () => logoutUser('../index.html'));
+
+    async function refreshAdminDashboard() {
+      const [categories, fleet, bookings, customers, pricing, staffRoles] = await Promise.all([
+        fetchCategoriesMap(),
+        fetchAllFleetAdmin(),
+        fetchAllBookingsAdmin(),
+        fetchCustomersAdmin(),
+        fetchServicesAndCouponsAdmin(),
+        fetchStaffRolesAdmin()
+      ]);
+
+      // Populate category dropdown
+      const catSelect = document.getElementById('vCategory');
+      catSelect.innerHTML = categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      // KPI Calculations
+      const totalFleet = fleet.length;
+      const availableFleet = fleet.filter((v) => v.status === 'available').length;
+      const rentedFleet = fleet.filter((v) => v.status === 'rented').length;
+      const maintFleet = fleet.filter((v) => v.status === 'maintenance').length;
+      const pendingBookings = bookings.filter((b) => ['Pending', 'Awaiting Approval'].includes(b.status)).length;
+      const confirmedBookings = bookings.filter((b) => ['Confirmed', 'Active'].includes(b.status)).length;
+
+      let monthlyRevenueAED = 0;
+      let outstandingAED = 0;
+      bookings.forEach((b) => {
+        const pay = Array.isArray(b.payments) ? b.payments[0] : b.payments;
+        if (pay) {
+          monthlyRevenueAED += Number(pay.amount_paid_aed || 0);
+          outstandingAED += Number(pay.outstanding_balance_aed || 0);
+        }
+      });
+
+      document.getElementById('kpiTotalFleet').textContent = String(totalFleet);
+      document.getElementById('kpiAvailableFleet').textContent = String(availableFleet);
+      document.getElementById('kpiRentedFleet').textContent = String(rentedFleet);
+      document.getElementById('kpiMaintFleet').textContent = String(maintFleet);
+      document.getElementById('kpiPendingBookings').textContent = String(pendingBookings);
+      document.getElementById('kpiConfirmedBookings').textContent = String(confirmedBookings);
+      document.getElementById('kpiMonthlyRev').textContent = formatPrice(monthlyRevenueAED);
+      document.getElementById('kpiOutstanding').textContent = formatPrice(outstandingAED);
+
+      // Module A: Fleet Table
+      document.getElementById('adminFleetBody').innerHTML = fleet.length === 0
+        ? `<tr><td colspan="6">Connect Supabase to view and manage live fleet vehicles.</td></tr>`
+        : fleet.map((v) => `
+            <tr>
+              <td><strong>${v.name}</strong><br/><span style="font-size:0.78rem;color:var(--color-text-secondary);">${v.manufacturer} ${v.model} (${v.year})</span></td>
+              <td>${v.vehicle_categories?.name || '—'}</td>
+              <td>
+                <input type="number" class="field-control field-control--light rate-edit-input" data-vid="${v.id}" value="${v.daily_rate_aed}" style="width:95px;padding:0.35rem;" />
+              </td>
+              <td>
+                <select class="field-control field-control--light status-edit-select" data-vid="${v.id}" style="width:130px;padding:0.35rem;">
+                  <option value="available" ${v.status === 'available' ? 'selected' : ''}>available</option>
+                  <option value="rented" ${v.status === 'rented' ? 'selected' : ''}>rented</option>
+                  <option value="maintenance" ${v.status === 'maintenance' ? 'selected' : ''}>maintenance</option>
+                  <option value="inactive" ${v.status === 'inactive' ? 'selected' : ''}>inactive</option>
+                </select>
+              </td>
+              <td>
+                <input type="file" accept="image/*" class="fleet-photo-input" data-vid="${v.id}" style="font-size:0.75rem;max-width:165px;" />
+              </td>
+              <td>
+                <button type="button" class="btn btn--outline-gold save-rate-btn" data-vid="${v.id}" style="padding:0.35rem 0.65rem;font-size:0.76rem;">Save Rate</button>
+              </td>
+            </tr>
+          `).join('');
+
+      document.querySelectorAll('.status-edit-select').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          await updateVehicleStatusAdmin(sel.dataset.vid, sel.value);
+          refreshAdminDashboard();
+        });
+      });
+
+      document.querySelectorAll('.save-rate-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const input = document.querySelector(`.rate-edit-input[data-vid="${btn.dataset.vid}"]`);
+          await updateVehicleDailyRateAdmin(btn.dataset.vid, input.value);
+          refreshAdminDashboard();
+        });
+      });
+
+      document.querySelectorAll('.fleet-photo-input').forEach((inp) => {
+        inp.addEventListener('change', async () => {
+          const file = inp.files?.[0];
+          if (!file) return;
+          await uploadVehiclePhotoAdmin(inp.dataset.vid, file);
+          refreshAdminDashboard();
+        });
+      });
+
+      // Module B: Bookings Table
+      document.getElementById('adminBookingsBody').innerHTML = bookings.length === 0
+        ? `<tr><td colspan="7">No bookings in database yet.</td></tr>`
+        : bookings.map((b) => `
+            <tr>
+              <td><strong>${b.booking_reference}</strong></td>
+              <td>${b.profiles?.full_name || 'Customer'}<br/><span style="font-size:0.75rem;color:var(--color-text-secondary);">${b.profiles?.phone || ''}</span></td>
+              <td>${b.vehicles?.name || '—'}</td>
+              <td>${new Date(b.pickup_at).toLocaleDateString()} → ${new Date(b.return_at).toLocaleDateString()}</td>
+              <td><strong>${formatPrice(b.total_amount_aed)}</strong></td>
+              <td><span class="badge-status">${b.status}</span></td>
+              <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn--gold bk-act-btn" data-id="${b.id}" data-st="Confirmed" style="padding:0.3rem 0.55rem;font-size:0.74rem;">Approve</button>
+                <button type="button" class="btn btn--outline-gold bk-act-btn" data-id="${b.id}" data-st="Active" style="padding:0.3rem 0.55rem;font-size:0.74rem;">Start</button>
+                <button type="button" class="btn btn--outline-gold bk-act-btn" data-id="${b.id}" data-st="Completed" style="padding:0.3rem 0.55rem;font-size:0.74rem;">Complete</button>
+                <button type="button" class="btn btn--dark bk-act-btn" data-id="${b.id}" data-st="Rejected" style="padding:0.3rem 0.55rem;font-size:0.74rem;">Reject</button>
+              </td>
+            </tr>
+          `).join('');
+
+      document.querySelectorAll('.bk-act-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await updateBookingStatusAdmin(btn.dataset.id, btn.dataset.st, actorId);
+          refreshAdminDashboard();
+        });
+      });
+
+      // Module C: Availability Calendar Table
+      document.getElementById('adminCalendarBody').innerHTML = bookings.length === 0
+        ? `<tr><td colspan="5">No scheduled reservations on calendar.</td></tr>`
+        : bookings.map((b) => `
+            <tr>
+              <td><strong>${b.vehicles?.name || 'Vehicle'}</strong></td>
+              <td>${b.vehicles?.status || 'available'}</td>
+              <td>${new Date(b.pickup_at).toLocaleString()} — ${new Date(b.return_at).toLocaleString()}</td>
+              <td>${b.booking_reference}</td>
+              <td><span class="badge-status">${b.status}</span></td>
+            </tr>
+          `).join('');
+
+      // Populate Inspection booking selector
+      document.getElementById('inspBookingId').innerHTML = bookings
+        .map((b) => `<option value="${b.id}" data-vid="${b.vehicle_id}">${b.booking_reference} — ${b.vehicles?.name || ''}</option>`)
+        .join('');
+
+      // Module D: Customers Table
+      document.getElementById('adminCustomersBody').innerHTML = customers.length === 0
+        ? `<tr><td colspan="5">No customer profiles loaded.</td></tr>`
+        : customers.map((c) => `
+            <tr>
+              <td><strong>${c.full_name}</strong></td>
+              <td>${c.email}</td>
+              <td>${c.phone || '—'}</td>
+              <td>${c.driving_licence_number || c.emirates_id_or_passport || '—'}</td>
+              <td><span class="badge-status">${c.is_verified ? 'Verified' : 'Pending'}</span></td>
+            </tr>
+          `).join('');
+
+      // Module E: Finance Table
+      document.getElementById('adminFinanceBody').innerHTML = bookings.length === 0
+        ? `<tr><td colspan="6">No financial records yet.</td></tr>`
+        : bookings.map((b) => {
+            const p = Array.isArray(b.payments) ? b.payments[0] : b.payments;
+            const d = Array.isArray(b.security_deposits) ? b.security_deposits[0] : b.security_deposits;
+            return `
+              <tr>
+                <td>${b.booking_reference}</td>
+                <td>${p?.gateway || '—'}</td>
+                <td>${formatPrice(p?.amount_due_aed || b.total_amount_aed)}</td>
+                <td>${formatPrice(p?.amount_paid_aed || 0)}</td>
+                <td><strong>${formatPrice(p?.outstanding_balance_aed ?? b.total_amount_aed)}</strong></td>
+                <td>${d ? `${formatPrice(d.amount_aed)} (${d.status})` : formatPrice(b.security_deposit_aed)}</td>
+              </tr>
+            `;
+          }).join('');
+
+      // Module F: Services Table
+      document.getElementById('adminServicesBody').innerHTML = (pricing.services || []).map((s) => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${s.pricing_type}</td>
+          <td><input type="number" class="field-control field-control--light svc-price-input" data-sid="${s.id}" value="${s.price_aed}" style="width:90px;padding:0.35rem;" /></td>
+          <td><button type="button" class="btn btn--outline-gold save-svc-btn" data-sid="${s.id}" style="padding:0.3rem 0.6rem;font-size:0.75rem;">Update</button></td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.save-svc-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const val = document.querySelector(`.svc-price-input[data-sid="${btn.dataset.sid}"]`).value;
+          await upsertServicePriceAdmin(btn.dataset.sid, val, true);
+          refreshAdminDashboard();
+        });
+      });
+
+      // Module H: Staff Roles
+      document.getElementById('roleUserSelect').innerHTML = customers
+        .map((c) => `<option value="${c.id}">${c.full_name} (${c.email})</option>`)
+        .join('');
+
+      document.getElementById('adminRolesBody').innerHTML = staffRoles.length === 0
+        ? `<tr><td colspan="3">No role assignments found.</td></tr>`
+        : staffRoles.map((r) => `
+            <tr>
+              <td>${r.profiles?.full_name || 'User'}</td>
+              <td>${r.profiles?.email || '—'}</td>
+              <td><span class="badge-status badge-status--confirmed">${r.role}</span></td>
+            </tr>
+          `).join('');
+
+      // Module I: Reports
+      const utilizationPct = totalFleet > 0 ? Math.round(((rentedFleet + maintFleet) / totalFleet) * 100) : 0;
+      document.getElementById('adminReportsGrid').innerHTML = `
+        <div class="card-surface"><h3>Collected Revenue</h3><p style="font-size:1.5rem;font-weight:700;margin-top:0.4rem;">${formatPrice(monthlyRevenueAED)}</p></div>
+        <div class="card-surface"><h3>Fleet Utilization</h3><p style="font-size:1.5rem;font-weight:700;margin-top:0.4rem;">${utilizationPct}% Active/Booked</p></div>
+        <div class="card-surface"><h3>Total Reservations</h3><p style="font-size:1.5rem;font-weight:700;margin-top:0.4rem;">${bookings.length} Bookings</p></div>
+      `;
+    }
+
+    document.getElementById('addVehicleForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('fleetActionFeedback');
+      try {
+        await createVehicleAdmin({
+          name: document.getElementById('vName').value,
+          manufacturer: document.getElementById('vManufacturer').value,
+          model: document.getElementById('vModel').value,
+          year: document.getElementById('vYear').value,
+          categoryId: document.getElementById('vCategory').value,
+          seats: document.getElementById('vSeats').value,
+          dailyRateAed: document.getElementById('vDailyRate').value,
+          securityDepositAed: document.getElementById('vDeposit').value
+        });
+        fb.style.color = 'var(--color-success)';
+        fb.textContent = 'Vehicle added to fleet.';
+        e.target.reset();
+        refreshAdminDashboard();
+      } catch (err) {
+        fb.style.color = 'var(--color-danger)';
+        fb.textContent = err.message;
+      }
+    });
+
+    document.getElementById('createCouponForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await createCouponAdmin({
+        code: document.getElementById('coupCode').value,
+        discountPercent: document.getElementById('coupDiscount').value,
+        minDays: document.getElementById('coupMinDays').value
+      });
+      e.target.reset();
+      refreshAdminDashboard();
+    });
+
+    document.getElementById('inspectionForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sel = document.getElementById('inspBookingId');
+      const bookingId = sel.value;
+      const vehicleId = sel.selectedOptions?.[0]?.dataset.vid;
+      const fb = document.getElementById('inspFeedback');
+
+      try {
+        await recordVehicleInspectionAdmin({
+          bookingId,
+          vehicleId,
+          inspectionStage: document.getElementById('inspStage').value,
+          odometerKm: document.getElementById('inspOdometer').value,
+          fuelLevelPercent: document.getElementById('inspFuel').value,
+          exteriorNotes: document.getElementById('inspNotes').value,
+          damagePhotoUrl: document.getElementById('inspPhotoUrl').value,
+          inspectedBy: actorId
+        });
+        fb.style.color = 'var(--color-success)';
+        fb.textContent = 'Handover/return inspection saved.';
+        e.target.reset();
+        refreshAdminDashboard();
+      } catch (err) {
+        fb.style.color = 'var(--color-danger)';
+        fb.textContent = err.message;
+      }
+    });
+
+    document.getElementById('assignRoleForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await assignUserRoleAdmin(
+        document.getElementById('roleUserSelect').value,
+        document.getElementById('roleNameSelect').value
+      );
+      refreshAdminDashboard();
+    });
+
+    window.addEventListener('alforsan:currencyChange', refreshAdminDashboard);
+    refreshAdminDashboard();
+  </script>
+</body>
+</html>

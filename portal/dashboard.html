@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="brand-logo">
+        <div class="brand-logo__mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2">
+            <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-logo__text">
+          <span class="brand-logo__name">ALFORSAN</span>
+          <span class="brand-logo__tagline">Customer Portal</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <select id="currencySwitcher" class="nav-select" aria-label="Currency">
+          <option value="AED">AED</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="IQD">IQD</option>
+        </select>
+        <select id="languageSwitcher" class="nav-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="ar">العربية</option>
+        </select>
+        <a href="../pages/cars.html" class="btn btn--gold" style="padding: 0.5rem 1rem;">+ New Booking</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="dashboard-sidebar">
+      <div class="dashboard-sidebar__brand">
+        <div style="font-size:0.75rem;color:var(--color-gold-primary);text-transform:uppercase;letter-spacing:0.08em;">Welcome Back</div>
+        <div id="portalDriverName" style="font-weight:700;font-size:1.05rem;margin-top:0.2rem;">Guest Driver</div>
+        <div id="portalDriverEmail" style="font-size:0.8rem;color:var(--color-text-muted-dark);"></div>
+      </div>
+
+      <button type="button" class="dash-nav-btn active" data-tab="bookings">Bookings &amp; Rentals</button>
+      <button type="button" class="dash-nav-btn" data-tab="documents">Driving &amp; ID Docs</button>
+      <button type="button" class="dash-nav-btn" data-tab="payments">Payments &amp; Receipts</button>
+      <button type="button" class="dash-nav-btn" data-tab="profile">Profile &amp; Preferences</button>
+      <button type="button" class="dash-nav-btn" data-tab="support">Customer Support</button>
+      <button type="button" id="portalLogoutBtn" class="dash-nav-btn" style="margin-top:auto;color:#FCA5A5;">Sign Out</button>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-card__label">Total Bookings</div>
+          <div class="kpi-card__value" id="kpiTotalBookings">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">Upcoming &amp; Active</div>
+          <div class="kpi-card__value" id="kpiActiveBookings">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">Total Paid</div>
+          <div class="kpi-card__value" id="kpiTotalPaid">AED 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-card__label">Uploaded Documents</div>
+          <div class="kpi-card__value" id="kpiDocsCount">0</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: BOOKINGS -->
+      <section id="tab-bookings" class="portal-tab">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">My Reservations &amp; Rental History</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Vehicle</th>
+                <th>Pickup / Return</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="portalBookingsBody">
+              <tr><td colspan="6">Loading reservations...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: DOCUMENTS -->
+      <section id="tab-documents" class="portal-tab" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">Private Verification Documents</h2>
+        <form id="docUploadForm" class="card-surface" style="max-width:620px;display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem;">
+          <p style="font-size:0.88rem;color:var(--color-text-secondary);">
+            Files are stored in the private <code>customer-documents</code> bucket restricted to you and authorized ALFORSAN staff.
+          </p>
+          <div class="field-group">
+            <label for="docTypeSelect" style="color:var(--color-text-primary);">Document Type</label>
+            <select id="docTypeSelect" class="field-control field-control--light">
+              <option value="driving_licence_front">Driving Licence (Front)</option>
+              <option value="driving_licence_back">Driving Licence (Back)</option>
+              <option value="emirates_id">Emirates ID</option>
+              <option value="passport">Passport Copy</option>
+              <option value="idp">International Driving Permit (IDP)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="docFileInput" style="color:var(--color-text-primary);">Select File (PDF, JPG, PNG)</label>
+            <input id="docFileInput" type="file" accept=".pdf,.jpg,.jpeg,.png" class="field-control field-control--light" required />
+          </div>
+          <button type="submit" class="btn btn--gold">Upload Document Securely</button>
+          <p id="docUploadFeedback" style="font-size:0.9rem;"></p>
+        </form>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>File Path</th>
+                <th>Verification Status</th>
+                <th>Uploaded</th>
+              </tr>
+            </thead>
+            <tbody id="portalDocsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: PAYMENTS & INVOICES -->
+      <section id="tab-payments" class="portal-tab" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">Payment History &amp; Receipts</h2>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Receipt #</th>
+                <th>Booking Ref</th>
+                <th>Gateway / Plan</th>
+                <th>Paid / Due</th>
+                <th>Status</th>
+                <th>Invoice</th>
+              </tr>
+            </thead>
+            <tbody id="portalPaymentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFILE -->
+      <section id="tab-profile" class="portal-tab" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">Driver Profile</h2>
+        <form id="portalProfileForm" class="card-surface" style="max-width:640px;display:flex;flex-direction:column;gap:1rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="field-group">
+              <label for="profName" style="color:var(--color-text-primary);">Full Name</label>
+              <input id="profName" type="text" class="field-control field-control--light" required />
+            </div>
+            <div class="field-group">
+              <label for="profPhone" style="color:var(--color-text-primary);">Phone / WhatsApp</label>
+              <input id="profPhone" type="tel" class="field-control field-control--light" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="field-group">
+              <label for="profIdDoc" style="color:var(--color-text-primary);">Emirates ID / Passport</label>
+              <input id="profIdDoc" type="text" class="field-control field-control--light" />
+            </div>
+            <div class="field-group">
+              <label for="profLicence" style="color:var(--color-text-primary);">Driving Licence No.</label>
+              <input id="profLicence" type="text" class="field-control field-control--light" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn--gold">Save Profile Changes</button>
+          <p id="profileSaveFeedback" style="font-size:0.9rem;"></p>
+        </form>
+      </section>
+
+      <!-- TAB 5: SUPPORT -->
+      <section id="tab-support" class="portal-tab" style="display:none;">
+        <h2 style="font-family:var(--font-display);margin-bottom:1rem;">ALFORSAN Concierge Support</h2>
+        <div class="card-surface" style="max-width:640px;display:flex;flex-direction:column;gap:0.9rem;">
+          <p>Need assistance modifying a reservation, requesting roadside support, or extending your rental period?</p>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a href="https://wa.me/971500000000?text=Hello%20ALFORSAN%20Support%2C%20I%20need%20help%20from%20my%20Customer%20Portal." target="_blank" rel="noopener noreferrer" class="btn btn--gold">Chat on WhatsApp</a>
+            <a href="../pages/contact.html" class="btn btn--outline-gold">Open Support Ticket Form</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initNavbar, formatPrice } from '../js/modules/navbar.js';
+    import { requireAuth, logoutUser } from '../js/services/authService.js';
+    import { fetchCustomerBookings, requestBookingCancellation } from '../js/services/bookingService.js';
+    import { fetchCustomerPayments } from '../js/services/paymentService.js';
+    import { supabase, isSupabaseReady } from '../js/config/supabaseClient.js';
+
+    initNavbar();
+
+    let authCtx = null;
+    if (isSupabaseReady()) {
+      authCtx = await requireAuth({ redirectLogin: '../pages/login.html' });
+      if (!authCtx) throw new Error('Redirecting to login');
+    }
+
+    const userId = authCtx?.user?.id || null;
+    if (authCtx?.profile) {
+      document.getElementById('portalDriverName').textContent = authCtx.profile.full_name || 'Customer';
+      document.getElementById('portalDriverEmail').textContent = authCtx.profile.email || '';
+      document.getElementById('profName').value = authCtx.profile.full_name || '';
+      document.getElementById('profPhone').value = authCtx.profile.phone || '';
+      document.getElementById('profIdDoc').value = authCtx.profile.emirates_id_or_passport || '';
+      document.getElementById('profLicence').value = authCtx.profile.driving_licence_number || '';
+    }
+
+    // Tab switching
+    document.querySelectorAll('.dash-nav-btn[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dash-nav-btn[data-tab]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.portal-tab').forEach((sec) => (sec.style.display = 'none'));
+        document.getElementById(`tab-${btn.dataset.tab}`).style.display = 'block';
+      });
+    });
+
+    document.getElementById('portalLogoutBtn')?.addEventListener('click', () => logoutUser('../index.html'));
+
+    async function loadPortalData() {
+      const bookings = await fetchCustomerBookings(userId);
+      const payments = await fetchCustomerPayments(userId);
+
+      let docs = [];
+      if (isSupabaseReady() && userId) {
+        const { data } = await supabase
+          .from('customer_documents')
+          .select('*')
+          .eq('customer_id', userId)
+          .order('uploaded_at', { ascending: false });
+        docs = data || [];
+      }
+
+      document.getElementById('kpiTotalBookings').textContent = String(bookings.length);
+      document.getElementById('kpiActiveBookings').textContent = String(
+        bookings.filter((b) => ['Confirmed', 'Active', 'Awaiting Payment', 'Awaiting Approval'].includes(b.status)).length
+      );
+      const paidSum = payments.reduce((acc, p) => acc + Number(p.amount_paid_aed || 0), 0);
+      document.getElementById('kpiTotalPaid').textContent = formatPrice(paidSum);
+      document.getElementById('kpiDocsCount').textContent = String(docs.length);
+
+      // Render Bookings Table
+      const bBody = document.getElementById('portalBookingsBody');
+      if (bookings.length === 0) {
+        bBody.innerHTML = `<tr><td colspan="6">No reservations found yet. <a href="../pages/cars.html" style="color:var(--color-gold-dark);font-weight:600;">Browse vehicles to book</a>.</td></tr>`;
+      } else {
+        bBody.innerHTML = bookings.map((b) => {
+          const canCancel = !['Cancelled', 'Completed', 'Rejected'].includes(b.status);
+          return `
+            <tr>
+              <td><strong>${b.booking_reference}</strong><br/><span style="font-size:0.75rem;color:var(--color-text-secondary);">${b.booking_type}</span></td>
+              <td>${b.vehicles?.name || 'Vehicle'}</td>
+              <td>${new Date(b.pickup_at).toLocaleDateString()} → ${new Date(b.return_at).toLocaleDateString()}</td>
+              <td><strong>${formatPrice(b.total_amount_aed)}</strong></td>
+              <td><span class="badge-status">${b.status}</span></td>
+              <td>
+                ${canCancel ? `<button type="button" class="btn btn--outline-gold cancel-booking-btn" data-id="${b.id}" style="padding:0.35rem 0.7rem;font-size:0.78rem;">Cancel</button>` : '—'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.cancel-booking-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Cancel this reservation?')) return;
+            await requestBookingCancellation(btn.dataset.id);
+            loadPortalData();
+          });
+        });
+      }
+
+      // Render Documents Table
+      const dBody = document.getElementById('portalDocsBody');
+      dBody.innerHTML = docs.length === 0
+        ? `<tr><td colspan="4">No documents uploaded yet.</td></tr>`
+        : docs.map((d) => `
+            <tr>
+              <td>${d.document_type}</td>
+              <td><code>${d.storage_path}</code></td>
+              <td><span class="badge-status badge-status--${d.verification_status}">${d.verification_status}</span></td>
+              <td>${new Date(d.uploaded_at).toLocaleDateString()}</td>
+            </tr>
+          `).join('');
+
+      // Render Payments Table
+      const pBody = document.getElementById('portalPaymentsBody');
+      pBody.innerHTML = payments.length === 0
+        ? `<tr><td colspan="6">No payment records available yet.</td></tr>`
+        : payments.map((p) => `
+            <tr>
+              <td>${p.receipt_number || '—'}</td>
+              <td>${p.bookings?.booking_reference || '—'}</td>
+              <td>${p.gateway} (${p.payment_arrangement})</td>
+              <td>${formatPrice(p.amount_paid_aed)} / ${formatPrice(p.amount_due_aed)}</td>
+              <td><span class="badge-status">${p.status}</span></td>
+              <td><button type="button" class="btn btn--outline-gold" style="padding:0.3rem 0.65rem;font-size:0.76rem;" onclick="window.print()">Print Receipt</button></td>
+            </tr>
+          `).join('');
+    }
+
+    // Upload private document to Supabase Storage
+    document.getElementById('docUploadForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('docUploadFeedback');
+      const fileInput = document.getElementById('docFileInput');
+      const docType = document.getElementById('docTypeSelect').value;
+      const file = fileInput.files?.[0];
+
+      if (!file) return;
+      if (!isSupabaseReady() || !userId) {
+        feedback.style.color = 'var(--color-warning)';
+        feedback.textContent = 'Sign in with Supabase configured to upload to the private customer-documents bucket.';
+        return;
+      }
+
+      const safeExt = file.name.split('.').pop();
+      const storagePath = `${userId}/${docType}-${Date.now()}.${safeExt}`;
+
+      const { error: upErr } = await supabase.storage
+        .from('customer-documents')
+        .upload(storagePath, file, { upsert: false });
+
+      if (upErr) {
+        feedback.style.color = 'var(--color-danger)';
+        feedback.textContent = upErr.message;
+        return;
+      }
+
+      const { error: dbErr } = await supabase.from('customer_documents').insert({
+        customer_id: userId,
+        document_type: docType,
+        storage_path: storagePath,
+        verification_status: 'pending'
+      });
+
+      if (dbErr) {
+        feedback.style.color = 'var(--color-danger)';
+        feedback.textContent = dbErr.message;
+        return;
+      }
+
+      feedback.style.color = 'var(--color-success)';
+      feedback.textContent = 'Document uploaded securely for verification.';
+      fileInput.value = '';
+      loadPortalData();
+    });
+
+    // Save profile updates
+    document.getElementById('portalProfileForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('profileSaveFeedback');
+      if (!isSupabaseReady() || !userId) {
+        feedback.textContent = 'Profile preview updated locally.';
+        return;
+      }
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: document.getElementById('profName').value.trim(),
+          phone: document.getElementById('profPhone').value.trim(),
+          emirates_id_or_passport: document.getElementById('profIdDoc').value.trim(),
+          driving_licence_number: document.getElementById('profLicence').value.trim(),
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', userId);
+
+      feedback.style.color = error ? 'var(--color-danger)' : 'var(--color-success)';
+      feedback.textContent = error ? error.message : 'Profile saved to Supabase.';
+    });
+
+    window.addEventListener('alforsan:currencyChange', loadPortalData);
+    loadPortalData();
+  </script>
+</body>
+</html>

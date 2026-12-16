@@ -1,0 +1,51 @@
+:root {
+  /* Brand Colors - Black & Gold Luxury Palette */
+  --color-obsidian: #0A0A0C;
+  --color-charcoal: #141418;
+  --color-slate-dark: #1E1E24;
+  --color-gold-primary: #D4AF37;
+  --color-gold-light: #F3D06B;
+  --color-gold-dark: #AA8822;
+  --color-gold-glow: rgba(212, 175, 55, 0.22);
+
+  /* Neutral Content Surfaces */
+  --color-white: #FFFFFF;
+  --color-bg-light: #F7F7F9;
+  --color-bg-muted: #ECEEF2;
+  --color-border-light: #E2E4E9;
+  --color-border-dark: rgba(212, 175, 55, 0.25);
+
+  /* Typography Colors */
+  --color-text-primary: #111115;
+  --color-text-secondary: #525560;
+  --color-text-on-dark: #F8F8FA;
+  --color-text-muted-dark: #A0A4B0;
+
+  /* Status Colors */
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --color-info: #3B82F6;
+
+  /* Fonts */
+  --font-display: 'Cinzel', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-arabic: 'Cairo', 'Tajawal', sans-serif;
+
+  /* Spacing & Layout */
+  --container-max: 1320px;
+  --header-height: 84px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 2px 8px rgba(10, 10, 12, 0.06);
+  --shadow-md: 0 10px 28px rgba(10, 10, 12, 0.10);
+  --shadow-gold: 0 8px 24px rgba(212, 175, 55, 0.25);
+
+  /* Transitions */
+  --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}

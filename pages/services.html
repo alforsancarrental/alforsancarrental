@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Services | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Rental & Concierge Services',
+      eyebrow: 'Full Mobility Suite',
+      subtitle: 'From airport handovers and chauffeur-driven luxury to corporate fleet contracts and add-on extras.',
+      activeNav: 'services',
+      bodyHtml: `
+        <section class="section">
+          <div class="container grid-3">
+            <div class="card-surface">
+              <h3>Airport, Hotel &amp; Home Delivery</h3>
+              <p class="section-subtitle" style="margin-block: 0.5rem 1rem;">Direct drop-off and collection at terminals, hotels, or residences.</p>
+              <a href="airport-delivery.html" class="btn btn--outline-gold">Airport Delivery</a>
+            </div>
+            <div class="card-surface">
+              <h3>Monthly &amp; Long-Term Leases</h3>
+              <p class="section-subtitle" style="margin-block: 0.5rem 1rem;">Flexible 1-month to multi-month plans with routine service included.</p>
+              <a href="monthly-rental.html" class="btn btn--outline-gold">Monthly Plans</a>
+            </div>
+            <div class="card-surface">
+              <h3>Corporate Fleet Accounts</h3>
+              <p class="section-subtitle" style="margin-block: 0.5rem 1rem;">Dedicated vehicles for executives, staff, and visiting delegations.</p>
+              <a href="corporate-rental.html" class="btn btn--outline-gold">Corporate Solutions</a>
+            </div>
+          </div>
+        </section>
+      `
+    });
+  </script>
+</body>
+</html>

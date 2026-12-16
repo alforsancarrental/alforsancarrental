@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALFORSAN Car Rental | Drive Your Journey with ALFORSAN</title>
+  <meta name="description" content="ALFORSAN Car Rental offers luxury, SUV, executive sedan, sports, and economy vehicles across Dubai, Abu Dhabi, Sharjah, and international hubs." />
+  <meta property="og:title" content="ALFORSAN Car Rental | Premium Fleet &amp; Seamless Booking" />
+  <meta property="og:description" content="Instant bookings, transparent pricing, airport delivery, and corporate fleet solutions across the UAE." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo" aria-label="ALFORSAN Car Rental Home">
+        <div class="brand-logo__mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-logo__text">
+          <span class="brand-logo__name">ALFORSAN</span>
+          <span class="brand-logo__tagline">Car Rental</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="primaryNavLinks" aria-label="Main Navigation">
+        <a href="index.html" class="active">Home</a>
+        <a href="pages/cars.html">Our Cars</a>
+        <div class="nav-dropdown">
+          <a href="pages/services.html">Services ▾</a>
+          <div class="nav-dropdown__menu">
+            <a href="pages/airport-delivery.html">Airport Delivery</a>
+            <a href="pages/monthly-rental.html">Monthly Rental</a>
+            <a href="pages/long-term-rental.html">Long-Term Rental</a>
+            <a href="pages/corporate-rental.html">Corporate Rental</a>
+          </div>
+        </div>
+        <a href="pages/offers.html">Special Offers</a>
+        <a href="pages/about.html">About Us</a>
+        <a href="pages/contact.html">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="currencySwitcher" class="nav-select" aria-label="Select Currency">
+          <option value="AED">AED</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+          <option value="IQD">IQD</option>
+        </select>
+
+        <select id="languageSwitcher" class="nav-select" aria-label="Select Language">
+          <option value="en">EN</option>
+          <option value="ar">العربية</option>
+        </select>
+
+        <a href="pages/login.html" class="btn btn--outline-gold" style="padding: 0.52rem 1.05rem;">Login</a>
+        <button class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & Booking Search Widget -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__content">
+          <span class="section-eyebrow">ALFORSAN International &amp; UAE Mobility</span>
+          <h1 class="hero__title">Drive Your Journey with <span class="gold-text">ALFORSAN</span></h1>
+          <p class="hero__subtitle">
+            Precision-maintained luxury SUVs, executive sedans, sports grand tourers, and daily commuters with seamless airport delivery across Dubai, Abu Dhabi, and Sharjah.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <a href="pages/cars.html" class="btn btn--gold">Browse Fleet</a>
+            <a href="pages/corporate-rental.html" class="btn btn--outline-gold">Corporate &amp; Long-Term</a>
+          </div>
+        </div>
+
+        <form id="homeSearchForm" class="search-widget" aria-label="Vehicle Search Widget">
+          <div class="search-widget__grid">
+            <div class="field-group">
+              <label for="pickupLocation">Pickup Location</label>
+              <select id="pickupLocation" class="field-control" required>
+                <option value="Dubai International Airport (DXB)">Dubai Airport (DXB)</option>
+                <option value="Dubai Downtown / Business Bay">Dubai Downtown</option>
+                <option value="Sharjah International Airport (SHJ)">Sharjah Airport (SHJ)</option>
+                <option value="Abu Dhabi Zayed Int'l (AUH)">Abu Dhabi Airport (AUH)</option>
+                <option value="Abu Dhabi Corniche / Al Maryah">Abu Dhabi City</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="returnLocation">Return Location</label>
+              <select id="returnLocation" class="field-control" required>
+                <option value="Dubai International Airport (DXB)">Dubai Airport (DXB)</option>
+                <option value="Dubai Downtown / Business Bay">Dubai Downtown</option>
+                <option value="Sharjah International Airport (SHJ)">Sharjah Airport (SHJ)</option>
+                <option value="Abu Dhabi Zayed Int'l (AUH)">Abu Dhabi Airport (AUH)</option>
+                <option value="Abu Dhabi Corniche / Al Maryah">Abu Dhabi City</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="pickupDatetime">Pickup Date &amp; Time</label>
+              <input type="datetime-local" id="pickupDatetime" class="field-control" required />
+            </div>
+
+            <div class="field-group">
+              <label for="returnDatetime">Return Date &amp; Time</label>
+              <input type="datetime-local" id="returnDatetime" class="field-control" required />
+            </div>
+
+            <button type="submit" class="btn btn--gold" style="height: 44px;">Search Cars</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Vehicle Categories -->
+    <section class="section section--light">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Fleet Classifications</span>
+          <h2 class="section-title">Vehicle Categories</h2>
+          <p class="section-subtitle">Eight curated categories tailored for business travel, family road trips, desert leisure, and executive arrival.</p>
+        </div>
+
+        <div class="grid-4" id="homeCategoriesGrid">
+          <a href="pages/cars.html?category=Economy" class="card-surface category-card">
+            <h3 class="category-card__title">Economy</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">Fuel-efficient compact cars for agile city driving.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore Economy →</span>
+          </a>
+          <a href="pages/cars.html?category=Sedan" class="card-surface category-card">
+            <h3 class="category-card__title">Sedan</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">Refined executive saloons with smooth highway comfort.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore Sedan →</span>
+          </a>
+          <a href="pages/cars.html?category=SUV" class="card-surface category-card">
+            <h3 class="category-card__title">SUV</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">Commanding road presence and spacious cabin utility.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore SUV →</span>
+          </a>
+          <a href="pages/cars.html?category=Luxury" class="card-surface category-card">
+            <h3 class="category-card__title">Luxury</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">Flagship cabins, bespoke trim, and VIP chauffeur options.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore Luxury →</span>
+          </a>
+          <a href="pages/cars.html?category=Sports" class="card-surface category-card">
+            <h3 class="category-card__title">Sports</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">High-output performance coupes engineered for thrills.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore Sports →</span>
+          </a>
+          <a href="pages/cars.html?category=Convertible" class="card-surface category-card">
+            <h3 class="category-card__title">Convertible</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">Open-air grand touring along coastal boulevards.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore Convertible →</span>
+          </a>
+          <a href="pages/cars.html?category=Family" class="card-surface category-card">
+            <h3 class="category-card__title">Family</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">Three-row seating and generous luggage capacity.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore Family →</span>
+          </a>
+          <a href="pages/cars.html?category=Electric%20and%20Hybrid" class="card-surface category-card">
+            <h3 class="category-card__title">Electric &amp; Hybrid</h3>
+            <p class="section-subtitle" style="font-size: 0.9rem;">Whisper-quiet electrified mobility with smart efficiency.</p>
+            <span style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Explore EV &amp; Hybrid →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Vehicles -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Handpicked Selection</span>
+          <h2 class="section-title">Featured Vehicles</h2>
+          <p class="section-subtitle">Live pricing updates automatically when you switch currencies or rental durations.</p>
+        </div>
+
+        <div class="grid-3" id="featuredVehiclesGrid"></div>
+
+        <div style="text-align: center; margin-top: 2.5rem;">
+          <a href="pages/cars.html" class="btn btn--dark">View All Vehicles</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section class="section section--dark">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Exclusive Privileges</span>
+          <h2 class="section-title">Special Offers</h2>
+          <p class="section-subtitle">Seasonal rates, weekly &amp; monthly savings, and complimentary airport meet-and-greet packages.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-surface" style="background: var(--color-charcoal); border-color: var(--color-border-dark); color: var(--color-white);">
+            <span class="section-eyebrow">Weekly Saver</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.6rem;">Up to 15% Off 7+ Days</h3>
+            <p style="color: var(--color-text-muted-dark); font-size: 0.92rem; margin-bottom: 1.25rem;">Book any Sedan, SUV, or Economy vehicle for 7 days or longer and unlock automatic weekly tier discounts.</p>
+            <a href="pages/offers.html" class="btn btn--outline-gold">Claim Offer</a>
+          </div>
+
+          <div class="card-surface" style="background: var(--color-charcoal); border-color: var(--color-border-dark); color: var(--color-white);">
+            <span class="section-eyebrow">Monthly Lease</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.6rem;">30-Day All-Inclusive Plans</h3>
+            <p style="color: var(--color-text-muted-dark); font-size: 0.92rem; margin-bottom: 1.25rem;">Routine maintenance, replacement vehicle protection, and flexible monthly renewals without long-term lock-in.</p>
+            <a href="pages/monthly-rental.html" class="btn btn--gold">Explore Monthly</a>
+          </div>
+
+          <div class="card-surface" style="background: var(--color-charcoal); border-color: var(--color-border-dark); color: var(--color-white);">
+            <span class="section-eyebrow">Airport Arrival</span>
+            <h3 style="font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.6rem;">Terminal Meet &amp; Deliver</h3>
+            <p style="color: var(--color-text-muted-dark); font-size: 0.92rem; margin-bottom: 1.25rem;">Direct delivery to DXB, AUH, and SHJ terminals with flight-tracking coordination so your car awaits your arrival.</p>
+            <a href="pages/airport-delivery.html" class="btn btn--outline-gold">Airport Service</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Services -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Tailored Mobility</span>
+          <h2 class="section-title">Our Services</h2>
+          <p class="section-subtitle">Flexible rental models and concierge add-ons engineered for individuals, families, and enterprises.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-surface">
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.5rem;">Airport, Hotel &amp; Home Delivery</h3>
+            <p class="section-subtitle" style="font-size: 0.92rem;">Door-to-door vehicle drop-off and collection across emirates and international partner locations.</p>
+          </div>
+          <div class="card-surface">
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.5rem;">Corporate &amp; Long-Term Fleet</h3>
+            <p class="section-subtitle" style="font-size: 0.92rem;">Dedicated account management, consolidated monthly invoicing, and multi-vehicle executive allocations.</p>
+          </div>
+          <div class="card-surface">
+            <h3 style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.5rem;">Chauffeur &amp; Concierge Extras</h3>
+            <p class="section-subtitle" style="font-size: 0.92rem;">Licensed chauffeurs, child safety seats, additional drivers, GPS navigation, and full insurance upgrades.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose ALFORSAN & Testimonials -->
+    <section class="section section--light">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">The ALFORSAN Standard</span>
+          <h2 class="section-title">Why Choose ALFORSAN?</h2>
+          <p class="section-subtitle">Transparent pricing, inspected late-model vehicles, and 24/7 roadside assistance.</p>
+        </div>
+
+        <div class="grid-4" style="margin-bottom: 3.5rem;">
+          <div class="card-surface">
+            <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem;">Zero Hidden Fees</h3>
+            <p class="section-subtitle" style="font-size: 0.88rem;">Itemized quotes show daily rates, insurance, delivery, tax, and refundable security deposit upfront.</p>
+          </div>
+          <div class="card-surface">
+            <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem;">24/7 Concierge Support</h3>
+            <p class="section-subtitle" style="font-size: 0.88rem;">Direct WhatsApp, phone, and portal assistance day and night across all active rentals.</p>
+          </div>
+          <div class="card-surface">
+            <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem;">Strict Quality Checks</h3>
+            <p class="section-subtitle" style="font-size: 0.88rem;">Multi-point mechanical inspection, deep sanitization, and digital handover records before every trip.</p>
+          </div>
+          <div class="card-surface">
+            <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem;">Instant &amp; Request Flows</h3>
+            <p class="section-subtitle" style="font-size: 0.88rem;">Confirm immediately online or submit a custom booking request for specialist &amp; long-term vehicles.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <blockquote class="card-surface">
+            <p style="font-style: italic; margin-bottom: 0.85rem;">“The SUV was waiting at Dubai Airport right as we cleared arrivals. Transparent contract and spotless condition.”</p>
+            <strong>Tariq Al-Mansoor</strong> • <span class="section-subtitle" style="font-size: 0.85rem;">Corporate Client</span>
+          </blockquote>
+          <blockquote class="card-surface">
+            <p style="font-style: italic; margin-bottom: 0.85rem;">“Switched to a monthly rental plan with ALFORSAN—saved time and hassle with maintenance included.”</p>
+            <strong>Hannah Lindqvist</strong> • <span class="section-subtitle" style="font-size: 0.85rem;">Monthly Subscriber</span>
+          </blockquote>
+          <blockquote class="card-surface">
+            <p style="font-style: italic; margin-bottom: 0.85rem;">“Clear deposit rules, instant confirmation, and quick support on WhatsApp whenever we extended our trip.”</p>
+            <strong>Omar Haddad</strong> • <span class="section-subtitle" style="font-size: 0.85rem;">Leisure Traveler</span>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- Homepage FAQ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Quick Answers</span>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list" id="homeFaqList">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>What documents are required to rent a car with ALFORSAN?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              UAE residents need a valid Emirates ID and UAE driving licence. International visitors need a passport copy, entry stamp/visa, and an accepted home-country or International Driving Permit (IDP).
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>How does the security deposit work?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Security deposits are handled separately from rental charges via card pre-authorisation or approved deposit arrangements and released after final return inspection and traffic/toll clearance.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Can I pick up in one location and return in another?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Yes. Select different pickup and return locations in the booking widget; any inter-branch or delivery fee is calculated clearly before confirmation.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="brand-logo" style="margin-bottom: 1rem;">
+            <div class="brand-logo__mark">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2">
+                <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+              </svg>
+            </div>
+            <div class="brand-logo__text">
+              <span class="brand-logo__name">ALFORSAN</span>
+              <span class="brand-logo__tagline">Car Rental</span>
+            </div>
+          </a>
+          <p style="font-size: 0.9rem;">
+            International &amp; UAE automotive rental delivering reliability, elegance, and seamless mobility.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Fleet &amp; Services</h4>
+          <ul class="footer-links">
+            <li><a href="pages/cars.html">Our Cars</a></li>
+            <li><a href="pages/monthly-rental.html">Monthly Rental</a></li>
+            <li><a href="pages/long-term-rental.html">Long-Term Rental</a></li>
+            <li><a href="pages/corporate-rental.html">Corporate Rental</a></li>
+            <li><a href="pages/airport-delivery.html">Airport Delivery</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Company &amp; Policies</h4>
+          <ul class="footer-links">
+            <li><a href="pages/about.html">About Us</a></li>
+            <li><a href="pages/offers.html">Special Offers</a></li>
+            <li><a href="pages/faq.html">FAQ</a></li>
+            <li><a href="pages/terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="pages/privacy.html">Privacy Policy</a></li>
+            <li><a href="pages/cancellation.html">Cancellation Policy</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Contact &amp; Portals</h4>
+          <ul class="footer-links">
+            <li><a href="pages/contact.html">Contact Us</a></li>
+            <li><a href="pages/login.html">Customer Login</a></li>
+            <li><a href="pages/register.html">Customer Registration</a></li>
+            <li><a href="portal/dashboard.html">Customer Portal</a></li>
+            <li><a href="admin/dashboard.html">Admin Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 ALFORSAN CAR RENTAL. All rights reserved.</p>
+        <p>Primary Currency: AED • Supports AED, USD, EUR, GBP, IQD</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Contact Button -->
+  <a
+    id="whatsappFloatingBtn"
+    href="https://wa.me/971500000000?text=Hello%20ALFORSAN%20Car%20Rental%2C%20I%20need%20assistance%20with%20a%20booking."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="whatsapp-float"
+    aria-label="Chat with ALFORSAN on WhatsApp"
+  >
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.4zm-8.48 18.33h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.88 9.88 0 0 1-1.52-5.27c0-5.46 4.45-9.91 9.92-9.91 2.65 0 5.14 1.03 7.01 2.9a9.85 9.85 0 0 1 2.9 7.01c0 5.47-4.45 9.91-9.92 9.91zm5.44-7.42c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.49s1.07 2.89 1.22 3.09c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+  </a>
+
+  <script type="module">
+    import { initNavbar, formatPrice } from './js/modules/navbar.js';
+
+    initNavbar();
+
+    // Default dates for search widget (+1 day pickup, +4 days return)
+    const pickupInput = document.getElementById('pickupDatetime');
+    const returnInput = document.getElementById('returnDatetime');
+    const now = new Date();
+    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const fourDays = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
+    const toLocalISO = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+    if (pickupInput && !pickupInput.value) pickupInput.value = toLocalISO(tomorrow);
+    if (returnInput && !returnInput.value) returnInput.value = toLocalISO(fourDays);
+
+    // Search form redirects to catalogue with query parameters
+    document.getElementById('homeSearchForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const params = new URLSearchParams({
+        pickup: document.getElementById('pickupLocation').value,
+        returnLoc: document.getElementById('returnLocation').value,
+        start: pickupInput.value,
+        end: returnInput.value
+      });
+      window.location.href = `pages/cars.html?${params.toString()}`;
+    });
+
+    // Starter featured showcase (replaced by live Supabase query in Stage 3)
+    const featuredShowcase = [
+      { id: 'v-suv-1', name: 'Executive Full-Size SUV', category: 'SUV', seats: 7, transmission: 'Automatic', fuel: 'Petrol', dailyAED: 650 },
+      { id: 'v-sed-1', name: 'Prestige Luxury Saloon', category: 'Luxury', seats: 5, transmission: 'Automatic', fuel: 'Hybrid', dailyAED: 890 },
+      { id: 'v-spt-1', name: 'Aero GT Performance Coupe', category: 'Sports', seats: 2, transmission: 'Automatic', fuel: 'Petrol', dailyAED: 1150 }
+    ];
+
+    function renderFeatured() {
+      const container = document.getElementById('featuredVehiclesGrid');
+      if (!container) return;
+      container.innerHTML = featuredShowcase.map((car) => `
+        <article class="card-surface vehicle-card">
+          <div class="vehicle-card__media">
+            <span class="vehicle-card__badge">${car.category}</span>
+            <span>ALFORSAN ${car.category}</span>
+          </div>
+          <div class="vehicle-card__body">
+            <h3 style="font-family: var(--font-display); font-size: 1.15rem;">${car.name}</h3>
+            <div class="vehicle-card__specs">
+              <span>${car.seats} Seats</span>
+              <span>•</span>
+              <span>${car.transmission}</span>
+              <span>•</span>
+              <span>${car.fuel}</span>
+            </div>
+            <div class="vehicle-card__footer">
+              <div>
+                <div class="price-tag__amount">${formatPrice(car.dailyAED)}</div>
+                <div class="price-tag__unit">per day</div>
+              </div>
+              <a href="pages/car-details.html?id=${car.id}" class="btn btn--gold" style="padding: 0.6rem 1.1rem;">Details &amp; Book</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    renderFeatured();
+    window.addEventListener('alforsan:currencyChange', renderFeatured);
+
+    // FAQ Accordion toggle
+    document.querySelectorAll('.faq-question').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+  </script>
+  <!-- ...existing scripts above... -->
+  <script type="module">
+    // existing homepage script from Stage 2
+  </script>
+
+  <!-- Add this block right before </body> -->
+  <script type="module">
+    import { loadDictionary, translateDom } from './js/i18n/translator.js';
+
+    document.querySelector('.hero__eyebrow')?.setAttribute('data-i18n', 'hero_eyebrow');
+    document.querySelector('.hero__subtitle')?.setAttribute('data-i18n', 'hero_subtitle');
+    document.querySelector('#homeSearchForm button[type="submit"]')?.setAttribute('data-i18n', 'search_btn');
+
+    window.addEventListener('alforsan:languageChange', async (e) => {
+      const dict = await loadDictionary(e.detail);
+      translateDom(dict);
+    });
+  </script>
+
+</body>
+</html>

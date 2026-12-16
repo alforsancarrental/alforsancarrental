@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Frequently Asked Questions',
+      eyebrow: 'Help Center',
+      subtitle: 'Answers on eligibility, mileage allowances, deposits, insurance, and modifications.',
+      bodyHtml: `
+        <section class="section">
+          <div class="container faq-list">
+            <div class="faq-item open">
+              <button type="button" class="faq-question"><span>What is the minimum driver age?</span><span>+</span></button>
+              <div class="faq-answer">Standard rentals require drivers aged 21 or older (25+ for select Luxury and Sports models) holding a valid licence for at least 1 year.</div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-question"><span>Are tolls (Salik / Darb) and extra kilometres tracked separately?</span><span>+</span></button>
+              <div class="faq-answer">Yes. Daily, weekly, and monthly packages include a stated mileage allowance; excess kilometres and toll charges are itemized clearly in your rental record.</div>
+            </div>
+          </div>
+        </section>
+      `
+    });
+    document.querySelectorAll('.faq-question').forEach((btn) => {
+      btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+    });
+  </script>
+</body>
+</html>

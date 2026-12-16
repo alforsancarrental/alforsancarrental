@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'About ALFORSAN Car Rental',
+      eyebrow: 'Heritage & Standards',
+      subtitle: 'Built on punctuality, transparent contracts, and meticulously maintained vehicles across the UAE and international corridors.',
+      activeNav: 'about',
+      bodyHtml: `
+        <section class="section">
+          <div class="container grid-3">
+            <div class="card-surface">
+              <h2 style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 0.65rem;">Our Mission</h2>
+              <p class="section-subtitle">Deliver effortless, trustworthy mobility with clear terms and rapid airport or doorstep delivery.</p>
+            </div>
+            <div class="card-surface">
+              <h2 style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 0.65rem;">Fleet Excellence</h2>
+              <p class="section-subtitle">Every vehicle undergoes scheduled manufacturer servicing, safety checks, and full interior sanitization.</p>
+            </div>
+            <div class="card-surface">
+              <h2 style="font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 0.65rem;">Regional &amp; Global Reach</h2>
+              <p class="section-subtitle">Serving Dubai, Abu Dhabi, Sharjah, and international travelers with multi-currency and bilingual support.</p>
+            </div>
+          </div>
+        </section>
+      `
+    });
+  </script>
+</body>
+</html>

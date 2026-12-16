@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Booking &amp; Reservation | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    import { formatPrice } from '../js/modules/navbar.js';
+    import { fetchVehicles, fetchVehicleById } from '../js/services/vehicleService.js';
+    import { ADDON_CATALOG } from '../js/modules/calculator.js';
+    import { getServerValidatedQuote, submitBooking } from '../js/services/bookingService.js';
+    import { getCurrentUserContext } from '../js/services/authService.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const initialVehicleId = params.get('vehicleId') || '';
+    const initialMode = params.get('mode') === 'request' ? 'request' : 'instant';
+    const initialPickup = params.get('pickup') || 'Dubai International Airport (DXB)';
+    const initialReturn = params.get('returnLoc') || 'Dubai International Airport (DXB)';
+    const initialAddons = (params.get('addons') || '').split(',').filter(Boolean);
+
+    const now = new Date();
+    const d1 = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const d2 = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
+    const toLocalISO = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+    const initialStart = params.get('start') || toLocalISO(d1);
+    const initialEnd = params.get('end') || toLocalISO(d2);
+
+    renderSubpageShell({
+      title: 'Complete Your Reservation',
+      eyebrow: 'Instant Booking & Booking Request',
+      subtitle: 'Server-validated rental pricing, separate security deposit handling, and double-booking protection.',
+      bodyHtml: `
+        <section class="section section--light">
+          <div class="container">
+            <div class="detail-layout">
+              <!-- Left Column: Booking Form -->
+              <form id="bookingEngineForm" class="card-surface" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <h2 style="font-family: var(--font-display); font-size: 1.4rem;">1. Booking Mode &amp; Vehicle</h2>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                  <label class="addon-option">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                      <input type="radio" name="bookingMode" value="instant" ${initialMode === 'instant' ? 'checked' : ''} />
+                      <strong>Instant Booking</strong>
+                    </span>
+                    <span style="font-size: 0.78rem; color: var(--color-success);">Fast Confirmation</span>
+                  </label>
+                  <label class="addon-option">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                      <input type="radio" name="bookingMode" value="request" ${initialMode === 'request' ? 'checked' : ''} />
+                      <strong>Booking Request</strong>
+                    </span>
+                    <span style="font-size: 0.78rem; color: var(--color-gold-dark);">Staff Approval</span>
+                  </label>
+                </div>
+
+                <div class="field-group">
+                  <label for="bookVehicleSelect" style="color: var(--color-text-primary);">Select Vehicle *</label>
+                  <select id="bookVehicleSelect" class="field-control field-control--light" required></select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="field-group">
+                    <label for="bookPickupLoc" style="color: var(--color-text-primary);">Pickup Location *</label>
+                    <select id="bookPickupLoc" class="field-control field-control--light">
+                      <option value="Dubai International Airport (DXB)">Dubai Airport (DXB)</option>
+                      <option value="Dubai Downtown / Business Bay">Dubai Downtown</option>
+                      <option value="Sharjah International Airport (SHJ)">Sharjah Airport (SHJ)</option>
+                      <option value="Abu Dhabi Zayed Int'l (AUH)">Abu Dhabi Airport (AUH)</option>
+                      <option value="Abu Dhabi Corniche / Al Maryah">Abu Dhabi City</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="bookReturnLoc" style="color: var(--color-text-primary);">Return Location *</label>
+                    <select id="bookReturnLoc" class="field-control field-control--light">
+                      <option value="Dubai International Airport (DXB)">Dubai Airport (DXB)</option>
+                      <option value="Dubai Downtown / Business Bay">Dubai Downtown</option>
+                      <option value="Sharjah International Airport (SHJ)">Sharjah Airport (SHJ)</option>
+                      <option value="Abu Dhabi Zayed Int'l (AUH)">Abu Dhabi Airport (AUH)</option>
+                      <option value="Abu Dhabi Corniche / Al Maryah">Abu Dhabi City</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="field-group">
+                    <label for="bookStart" style="color: var(--color-text-primary);">Pickup Date &amp; Time *</label>
+                    <input type="datetime-local" id="bookStart" class="field-control field-control--light" value="${initialStart}" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="bookEnd" style="color: var(--color-text-primary);">Return Date &amp; Time *</label>
+                    <input type="datetime-local" id="bookEnd" class="field-control field-control--light" value="${initialEnd}" required />
+                  </div>
+                </div>
+
+                <h2 style="font-family: var(--font-display); font-size: 1.4rem; margin-top: 0.5rem;">2. Driver &amp; Trip Details</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="field-group">
+                    <label for="bookFullName" style="color: var(--color-text-primary);">Driver Full Name *</label>
+                    <input id="bookFullName" type="text" class="field-control field-control--light" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="bookPhone" style="color: var(--color-text-primary);">Mobile / WhatsApp *</label>
+                    <input id="bookPhone" type="tel" class="field-control field-control--light" required />
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="field-group">
+                    <label for="bookEmail" style="color: var(--color-text-primary);">Email Address *</label>
+                    <input id="bookEmail" type="email" class="field-control field-control--light" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="bookFlightNo" style="color: var(--color-text-primary);">Flight Number (Optional)</label>
+                    <input id="bookFlightNo" type="text" class="field-control field-control--light" placeholder="e.g., EK202" />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label style="color: var(--color-text-primary);">3. Additional Services</label>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    ${ADDON_CATALOG.map((addon) => `
+                      <label class="addon-option">
+                        <span style="display:flex;align-items:center;gap:0.45rem;">
+                          <input type="checkbox" name="bookAddon" value="${addon.id}" ${initialAddons.includes(addon.id) ? 'checked' : ''} />
+                          <span>${addon.name}</span>
+                        </span>
+                        <strong>${formatPrice(addon.amountAED)}</strong>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="field-group">
+                    <label for="bookCoupon" style="color: var(--color-text-primary);">Promo / Coupon Code</label>
+                    <input id="bookCoupon" type="text" class="field-control field-control--light" placeholder="e.g., ALF15" />
+                  </div>
+                  <div class="field-group">
+                    <label for="bookPaymentArrangement" style="color: var(--color-text-primary);">Payment Plan</label>
+                    <select id="bookPaymentArrangement" class="field-control field-control--light">
+                      <option value="full_online">Full Online Payment</option>
+                      <option value="advance_payment">Advance Payment + Balance at Pickup</option>
+                      <option value="pay_at_pickup">Card / Cash at Pickup</option>
+                      <option value="bank_transfer">Bank Transfer / Payment Link</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="bookNotes" style="color: var(--color-text-primary);">Special Instructions / Notes</label>
+                  <textarea id="bookNotes" rows="2" class="field-control field-control--light"></textarea>
+                </div>
+
+                <button type="submit" id="submitBookingBtn" class="btn btn--gold">Confirm Reservation</button>
+                <div id="bookingResultBanner"></div>
+              </form>
+
+              <!-- Right Column: Live Price Breakdown -->
+              <aside class="booking-panel">
+                <h2 style="font-family: var(--font-display); font-size: 1.3rem;">Price Breakdown</h2>
+                <p style="font-size: 0.84rem; color: var(--color-text-secondary); margin-bottom: 0.75rem;">
+                  Includes tiered multi-day rates, add-ons, UAE VAT (5%), and separate refundable deposit.
+                </p>
+                <div class="quote-summary" id="bookingQuoteBox">Calculating...</div>
+              </aside>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    const userContext = await getCurrentUserContext();
+    if (userContext?.profile) {
+      document.getElementById('bookFullName').value = userContext.profile.full_name || '';
+      document.getElementById('bookPhone').value = userContext.profile.phone || '';
+      document.getElementById('bookEmail').value = userContext.profile.email || '';
+    }
+
+    const allVehicles = await fetchVehicles({ sortBy: 'featured' });
+    const vehicleSelect = document.getElementById('bookVehicleSelect');
+    vehicleSelect.innerHTML = allVehicles.map((v) => `
+      <option value="${v.id}" ${v.id === initialVehicleId ? 'selected' : ''}>
+        ${v.name} (${v.year}) — ${formatPrice(v.daily_rate_aed)}/day
+      </option>
+    `).join('');
+
+    document.getElementById('bookPickupLoc').value = initialPickup;
+    document.getElementById('bookReturnLoc').value = initialReturn;
+
+    let currentVehicle = await fetchVehicleById(vehicleSelect.value) || allVehicles[0];
+
+    function getSelectedAddons() {
+      return Array.from(document.querySelectorAll('input[name="bookAddon"]:checked')).map((el) => el.value);
+    }
+
+    async function refreshQuote() {
+      currentVehicle = await fetchVehicleById(vehicleSelect.value) || currentVehicle;
+      const quote = await getServerValidatedQuote({
+        vehicle: currentVehicle,
+        pickupAt: document.getElementById('bookStart').value,
+        returnAt: document.getElementById('bookEnd').value,
+        addonIds: getSelectedAddons(),
+        couponCode: document.getElementById('bookCoupon').value
+      });
+
+      document.getElementById('bookingQuoteBox').innerHTML = `
+        <div class="quote-row"><span>Rental Duration</span><strong>${quote.rentalDays} Day(s)</strong></div>
+        <div class="quote-row"><span>Pricing Tier</span><span>${quote.appliedTier}</span></div>
+        <div class="quote-row"><span>Net Rental</span><span>${formatPrice(quote.baseRentalAed)}</span></div>
+        ${quote.tierDiscountAed > 0 ? `<div class="quote-row" style="color:var(--color-success);"><span>Tier Discount</span><span>- ${formatPrice(quote.tierDiscountAed)}</span></div>` : ''}
+        ${quote.couponDiscountAed > 0 ? `<div class="quote-row" style="color:var(--color-success);"><span>Coupon (${quote.appliedCoupon})</span><span>- ${formatPrice(quote.couponDiscountAed)}</span></div>` : ''}
+        <div class="quote-row"><span>Additional Services</span><span>${formatPrice(quote.addonsTotalAed)}</span></div>
+        <div class="quote-row"><span>UAE VAT (${Math.round(quote.vatRate * 100)}%)</span><span>${formatPrice(quote.vatAmountAed)}</span></div>
+        <div class="quote-row quote-row--total"><span>Total Rental Amount</span><span>${formatPrice(quote.totalAmountAed)}</span></div>
+        <div class="quote-row" style="font-size:0.82rem;color:var(--color-text-secondary);">
+          <span>Security Deposit (Separate Pre-Auth)</span><strong>${formatPrice(quote.securityDepositAed)}</strong>
+        </div>
+      `;
+    }
+
+    ['bookVehicleSelect', 'bookStart', 'bookEnd', 'bookCoupon'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('change', refreshQuote);
+    });
+    document.getElementById('bookCoupon')?.addEventListener('input', refreshQuote);
+    document.querySelectorAll('input[name="bookAddon"]').forEach((cb) => cb.addEventListener('change', refreshQuote));
+    window.addEventListener('alforsan:currencyChange', refreshQuote);
+
+    document.getElementById('bookingEngineForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBookingBtn');
+      const banner = document.getElementById('bookingResultBanner');
+      btn.disabled = true;
+
+      try {
+        const mode = document.querySelector('input[name="bookingMode"]:checked')?.value || 'instant';
+        const record = await submitBooking({
+          userId: userContext?.user?.id || null,
+          vehicle: currentVehicle,
+          bookingType: mode,
+          pickupLocation: document.getElementById('bookPickupLoc').value,
+          returnLocation: document.getElementById('bookReturnLoc').value,
+          pickupAt: document.getElementById('bookStart').value,
+          returnAt: document.getElementById('bookEnd').value,
+          addonIds: getSelectedAddons(),
+          couponCode: document.getElementById('bookCoupon').value,
+          paymentArrangement: document.getElementById('bookPaymentArrangement').value,
+          flightNumber: document.getElementById('bookFlightNo').value,
+          customerNotes: document.getElementById('bookNotes').value,
+          displayCurrency: localStorage.getItem('alforsan_currency') || 'AED'
+        });
+
+        banner.innerHTML = `
+          <div class="card-surface" style="border-left: 4px solid var(--color-success); margin-top: 0.75rem;">
+            <strong>Reservation Recorded!</strong> Reference: <code>${record.booking_reference}</code> • Status: <strong>${record.status}</strong>.
+            ${record.isPreview ? '<p style="font-size:0.85rem;color:var(--color-text-secondary);margin-top:0.35rem;">Preview mode: sign in with Supabase configured to persist to PostgreSQL.</p>' : '<p style="margin-top:0.5rem;"><a href="../portal/dashboard.html" class="btn btn--gold" style="padding:0.45rem 0.9rem;">Open Customer Portal</a></p>'}
+          </div>
+        `;
+      } catch (err) {
+        banner.innerHTML = `
+          <div class="card-surface" style="border-left: 4px solid var(--color-danger); margin-top: 0.75rem; color: var(--color-danger);">
+            <strong>Booking Notice:</strong> ${err.message}
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    refreshQuote();
+  </script>
+</body>
+</html>

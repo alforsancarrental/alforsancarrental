@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Details &amp; Rental Calculator | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    import { formatPrice } from '../js/modules/navbar.js';
+    import { fetchVehicleById } from '../js/services/vehicleService.js';
+    import { ADDON_CATALOG, calculateQuote } from '../js/modules/calculator.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const vehicleId = params.get('id') || '11111111-1111-4111-8111-111111111103';
+    const initialPickup = params.get('pickup') || 'Dubai International Airport (DXB)';
+    const initialReturn = params.get('returnLoc') || 'Dubai International Airport (DXB)';
+
+    const now = new Date();
+    const defaultStart = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const defaultEnd = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
+    const toLocalISO = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+    const initialStart = params.get('start') || toLocalISO(defaultStart);
+    const initialEnd = params.get('end') || toLocalISO(defaultEnd);
+
+    renderSubpageShell({
+      title: 'Vehicle Specifications & Instant Quote',
+      eyebrow: 'ALFORSAN Fleet Detail',
+      subtitle: 'Inspect complete technical specifications, mileage allowances, insurance terms, and live rental pricing.',
+      activeNav: 'cars',
+      bodyHtml: `
+        <section class="section section--light">
+          <div class="container" id="vehicleDetailContainer">
+            <div class="card-surface" style="text-align: center; padding: 3rem;">Loading vehicle profile...</div>
+          </div>
+        </section>
+      `
+    });
+
+    const container = document.getElementById('vehicleDetailContainer');
+    const vehicle = await fetchVehicleById(vehicleId);
+
+    if (!vehicle) {
+      container.innerHTML = `
+        <div class="card-surface" style="text-align: center; padding: 3rem;">
+          <h2>Vehicle Not Found</h2>
+          <p class="section-subtitle" style="margin-block: 0.75rem 1.25rem;">The requested vehicle may have been updated or removed from active rotation.</p>
+          <a href="cars.html" class="btn btn--gold">Return to Fleet Catalogue</a>
+        </div>
+      `;
+    } else {
+      document.title = `${vehicle.name} (${vehicle.year}) | ALFORSAN Car Rental`;
+
+      const gallerySlots = vehicle.images.length > 0
+        ? vehicle.images.map((img, i) => ({ label: `View ${i + 1}`, url: img.image_url }))
+        : [
+            { label: 'Exterior Front 3/4', url: '' },
+            { label: 'Executive Cabin', url: '' },
+            { label: 'Rear Profile', url: '' }
+          ];
+
+      const addonsHtml = ADDON_CATALOG.map((addon) => `
+        <label class="addon-option">
+          <span style="display: flex; align-items: center; gap: 0.55rem;">
+            <input type="checkbox" name="rentalAddon" value="${addon.id}" />
+            <span>${addon.name}</span>
+          </span>
+          <strong class="addon-price-label" data-amount="${addon.amountAED}" data-type="${addon.pricingType}">
+            ${formatPrice(addon.amountAED)}${addon.pricingType === 'per_day' ? '/day' : ''}
+          </strong>
+        </label>
+      `).join('');
+
+      container.innerHTML = `
+        <div style="margin-bottom: 1.25rem;">
+          <a href="cars.html" style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.9rem;">← Back to All Vehicles</a>
+        </div>
+
+        <div class="detail-layout">
+          <!-- Left Column: Gallery & Full Specifications -->
+          <div>
+            <div class="gallery-box">
+              <div class="gallery-box__main" id="mainGalleryStage">
+                <span class="vehicle-card__badge">${vehicle.category_name} • ${vehicle.year}</span>
+                <div style="font-family: var(--font-display); font-size: 1.45rem; letter-spacing: 0.08em;">${vehicle.manufacturer} ${vehicle.model}</div>
+                <div id="galleryCaption" style="font-size: 0.85rem; color: var(--color-text-muted-dark); margin-top: 0.4rem;">${gallerySlots[0].label}</div>
+              </div>
+              <div class="gallery-box__thumbs">
+                ${gallerySlots.map((slot, idx) => `
+                  <button type="button" class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}">
+                    ${slot.url ? `<img src="${slot.url}" alt="${slot.label}" style="width:100%;height:100%;object-fit:cover;" />` : slot.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card-surface" style="margin-top: 1.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                  <span class="section-eyebrow">${vehicle.manufacturer} • ${vehicle.model} • ${vehicle.year}</span>
+                  <h2 style="font-family: var(--font-display); font-size: 1.85rem;">${vehicle.name}</h2>
+                </div>
+                <span class="status-pill ${vehicle.is_available ? 'status-pill--available' : 'status-pill--unavailable'}">
+                  ${vehicle.is_available ? 'Available for Immediate Reservation' : 'Currently Reserved (Request Dates)'}
+                </span>
+              </div>
+
+              <p style="color: var(--color-text-secondary); margin-top: 1rem;">${vehicle.description}</p>
+
+              <div class="spec-matrix">
+                <div class="spec-tile"><span class="spec-tile__label">Category</span><span class="spec-tile__value">${vehicle.category_name}</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Transmission</span><span class="spec-tile__value">${vehicle.transmission}</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Fuel Type</span><span class="spec-tile__value">${vehicle.fuel_type}</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Seating</span><span class="spec-tile__value">${vehicle.seats} Passengers</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Doors</span><span class="spec-tile__value">${vehicle.doors} Doors</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Luggage</span><span class="spec-tile__value">${vehicle.luggage_capacity} Suitcases</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Mileage Allowance</span><span class="spec-tile__value">${vehicle.mileage_allowance_km} km / day</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Extra Km Charge</span><span class="spec-tile__value" id="extraKmVal">${formatPrice(vehicle.extra_km_charge_aed)} / km</span></div>
+                <div class="spec-tile"><span class="spec-tile__label">Security Deposit</span><span class="spec-tile__value" id="depositTileVal">${formatPrice(vehicle.security_deposit_aed)}</span></div>
+              </div>
+
+              <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border-light);">
+                <h3 style="font-size: 1rem; margin-bottom: 0.4rem;">Insurance &amp; Protection Coverage</h3>
+                <p style="font-size: 0.92rem; color: var(--color-text-secondary);">${vehicle.insurance_details}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Rental Calculator & Booking Launcher -->
+          <aside class="booking-panel" aria-label="Rental Price Calculator">
+            <h2 style="font-family: var(--font-display); font-size: 1.35rem; margin-bottom: 0.35rem;">Rental Calculator</h2>
+            <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 1.25rem;">
+              Automatic weekly (7+ days) &amp; monthly (30+ days) discounts applied. Final totals verified server-side.
+            </p>
+
+            <form id="detailCalculatorForm" style="display: flex; flex-direction: column; gap: 0.95rem;">
+              <div class="field-group">
+                <label for="calcPickupLoc" style="color: var(--color-text-primary);">Pickup Location</label>
+                <select id="calcPickupLoc" class="field-control field-control--light">
+                  <option value="Dubai International Airport (DXB)">Dubai Airport (DXB)</option>
+                  <option value="Dubai Downtown / Business Bay">Dubai Downtown</option>
+                  <option value="Sharjah International Airport (SHJ)">Sharjah Airport (SHJ)</option>
+                  <option value="Abu Dhabi Zayed Int'l (AUH)">Abu Dhabi Airport (AUH)</option>
+                  <option value="Abu Dhabi Corniche / Al Maryah">Abu Dhabi City</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="calcReturnLoc" style="color: var(--color-text-primary);">Return Location</label>
+                <select id="calcReturnLoc" class="field-control field-control--light">
+                  <option value="Dubai International Airport (DXB)">Dubai Airport (DXB)</option>
+                  <option value="Dubai Downtown / Business Bay">Dubai Downtown</option>
+                  <option value="Sharjah International Airport (SHJ)">Sharjah Airport (SHJ)</option>
+                  <option value="Abu Dhabi Zayed Int'l (AUH)">Abu Dhabi Airport (AUH)</option>
+                  <option value="Abu Dhabi Corniche / Al Maryah">Abu Dhabi City</option>
+                </select>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="field-group">
+                  <label for="calcStart" style="color: var(--color-text-primary);">Pickup Date</label>
+                  <input type="datetime-local" id="calcStart" class="field-control field-control--light" value="${initialStart}" required />
+                </div>
+                <div class="field-group">
+                  <label for="calcEnd" style="color: var(--color-text-primary);">Return Date</label>
+                  <input type="datetime-local" id="calcEnd" class="field-control field-control--light" value="${initialEnd}" required />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label style="color: var(--color-text-primary);">Optional Services &amp; Upgrades</label>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 215px; overflow-y: auto; padding-inline-end: 0.25rem;">
+                  ${addonsHtml}
+                </div>
+              </div>
+
+              <div class="quote-summary" id="quoteBreakdownBox"></div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;">
+                <button type="button" id="instantBookBtn" class="btn btn--gold">Instant Booking</button>
+                <button type="button" id="requestBookBtn" class="btn btn--dark">Booking Request</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      `;
+
+      // Pre-select locations from URL
+      const pickupSel = document.getElementById('calcPickupLoc');
+      const returnSel = document.getElementById('calcReturnLoc');
+      if (pickupSel) pickupSel.value = initialPickup;
+      if (returnSel) returnSel.value = initialReturn;
+
+      // Gallery thumbnail switcher
+      document.querySelectorAll('.gallery-thumb').forEach((thumb) => {
+        thumb.addEventListener('click', () => {
+          document.querySelectorAll('.gallery-thumb').forEach((t) => t.classList.remove('active'));
+          thumb.classList.add('active');
+          const slot = gallerySlots[Number(thumb.dataset.idx)];
+          const stage = document.getElementById('mainGalleryStage');
+          if (slot.url) {
+            stage.innerHTML = `<img src="${slot.url}" alt="${slot.label}" style="width:100%;height:100%;object-fit:cover;" />`;
+          } else {
+            document.getElementById('galleryCaption').textContent = slot.label;
+          }
+        });
+      });
+
+      function getSelectedAddonIds() {
+        return Array.from(document.querySelectorAll('input[name="rentalAddon"]:checked')).map((cb) => cb.value);
+      }
+
+      function updateBreakdown() {
+        const startIso = document.getElementById('calcStart').value;
+        const endIso = document.getElementById('calcEnd').value;
+        const selectedAddonIds = getSelectedAddonIds();
+        const quote = calculateQuote({ vehicle, startIso, endIso, selectedAddonIds });
+
+        // Update currency-sensitive labels
+        document.getElementById('extraKmVal').textContent = `${formatPrice(vehicle.extra_km_charge_aed)} / km`;
+        document.getElementById('depositTileVal').textContent = formatPrice(vehicle.security_deposit_aed);
+        document.querySelectorAll('.addon-price-label').forEach((el) => {
+          const amt = Number(el.dataset.amount);
+          const suffix = el.dataset.type === 'per_day' ? '/day' : '';
+          el.textContent = `${formatPrice(amt)}${suffix}`;
+        });
+
+        const box = document.getElementById('quoteBreakdownBox');
+        box.innerHTML = `
+          <div class="quote-row">
+            <span>Duration &amp; Rate Tier</span>
+            <strong>${quote.days} Day${quote.days > 1 ? 's' : ''} (${quote.appliedTier})</strong>
+          </div>
+          <div class="quote-row">
+            <span>Base Rental (${formatPrice(quote.effectiveDailyRateAED)}/day)</span>
+            <span>${formatPrice(quote.netRentalAED)}</span>
+          </div>
+          ${quote.tierDiscountAED > 0 ? `
+            <div class="quote-row" style="color: var(--color-success);">
+              <span>Multi-Day Tier Savings</span>
+              <span>- ${formatPrice(quote.tierDiscountAED)}</span>
+            </div>
+          ` : ''}
+          <div class="quote-row">
+            <span>Additional Services (${quote.itemizedAddons.length})</span>
+            <span>${formatPrice(quote.addonsTotalAED)}</span>
+          </div>
+          <div class="quote-row">
+            <span>UAE VAT (5%)</span>
+            <span>${formatPrice(quote.vatAmountAED)}</span>
+          </div>
+          <div class="quote-row quote-row--total">
+            <span>Total Rental Payable</span>
+            <span>${formatPrice(quote.totalPayableAED)}</span>
+          </div>
+          <div class="quote-row" style="font-size: 0.82rem; color: var(--color-text-secondary);">
+            <span>Refundable Security Deposit (Pre-Auth / Separate)</span>
+            <strong>${formatPrice(quote.securityDepositAED)}</strong>
+          </div>
+        `;
+      }
+
+      function proceedToBooking(bookingMode) {
+        const nextParams = new URLSearchParams({
+          vehicleId: vehicle.id,
+          mode: bookingMode,
+          pickup: document.getElementById('calcPickupLoc').value,
+          returnLoc: document.getElementById('calcReturnLoc').value,
+          start: document.getElementById('calcStart').value,
+          end: document.getElementById('calcEnd').value,
+          addons: getSelectedAddonIds().join(',')
+        });
+        window.location.href = `booking.html?${nextParams.toString()}`;
+      }
+
+      document.getElementById('calcStart').addEventListener('change', updateBreakdown);
+      document.getElementById('calcEnd').addEventListener('change', updateBreakdown);
+      document.querySelectorAll('input[name="rentalAddon"]').forEach((cb) => cb.addEventListener('change', updateBreakdown));
+      document.getElementById('instantBookBtn').addEventListener('click', () => proceedToBooking('instant'));
+      document.getElementById('requestBookBtn').addEventListener('click', () => proceedToBooking('request'));
+      window.addEventListener('alforsan:currencyChange', updateBreakdown);
+
+      updateBreakdown();
+    }
+  </script>
+</body>
+</html>

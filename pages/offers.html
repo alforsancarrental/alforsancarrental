@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Special Offers | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Special Offers & Promotions',
+      eyebrow: 'Value Packages',
+      subtitle: 'Seasonal rates, early-bird bookings, and multi-day privileges across our fleet.',
+      activeNav: 'offers',
+      bodyHtml: `
+        <section class="section">
+          <div class="container grid-3">
+            <div class="card-surface">
+              <span class="section-eyebrow">Promo Code: ALF15</span>
+              <h3>15% Off Weekly Rentals</h3>
+              <p class="section-subtitle" style="margin-block: 0.5rem 1rem;">Valid on rentals of 7 days or more across Economy, Sedan, and SUV categories.</p>
+              <a href="cars.html" class="btn btn--gold">Book With Offer</a>
+            </div>
+            <div class="card-surface">
+              <span class="section-eyebrow">Weekend Escape</span>
+              <h3>3-Day Luxury &amp; Convertible Deal</h3>
+              <p class="section-subtitle" style="margin-block: 0.5rem 1rem;">Enjoy weekend drives with optional complimentary child seat or GPS add-on.</p>
+              <a href="cars.html?category=Convertible" class="btn btn--gold">View Convertibles</a>
+            </div>
+            <div class="card-surface">
+              <span class="section-eyebrow">First-Time Rider</span>
+              <h3>Priority Airport Meet &amp; Greet</h3>
+              <p class="section-subtitle" style="margin-block: 0.5rem 1rem;">Streamlined arrival coordination on your first online reservation.</p>
+              <a href="booking.html" class="btn btn--gold">Start Booking</a>
+            </div>
+          </div>
+        </section>
+      `
+    });
+  </script>
+</body>
+</html>

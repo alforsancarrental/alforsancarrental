@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer &amp; Staff Login | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    import { loginUser, sendPasswordReset, updateUserPassword } from '../js/services/authService.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = params.get('next');
+    const isVerified = params.get('verified') === '1';
+    const isResetMode = params.get('reset') === '1';
+
+    renderSubpageShell({
+      title: 'Account Sign In',
+      eyebrow: 'ALFORSAN Secure Access',
+      subtitle: 'Access your reservations, upload driving documents, download invoices, or manage fleet operations.',
+      bodyHtml: `
+        <section class="section section--light">
+          <div class="container" style="max-width: 520px;">
+            ${isVerified ? `
+              <div class="card-surface" style="border-left: 4px solid var(--color-success); margin-bottom: 1.25rem; padding: 1rem;">
+                <strong>Email Verified:</strong> Your ALFORSAN account is active. You may sign in below.
+              </div>
+            ` : ''}
+
+            <!-- Standard Login Form -->
+            <form id="loginForm" class="card-surface" style="display: ${isResetMode ? 'none' : 'flex'}; flex-direction: column; gap: 1.1rem;">
+              <h2 style="font-family: var(--font-display); font-size: 1.45rem;">Sign In to Your Account</h2>
+
+              <div class="field-group">
+                <label for="loginEmail" style="color: var(--color-text-primary);">Email Address</label>
+                <input id="loginEmail" type="email" class="field-control field-control--light" placeholder="you@example.com" required />
+              </div>
+
+              <div class="field-group">
+                <label for="loginPassword" style="color: var(--color-text-primary);">Password</label>
+                <input id="loginPassword" type="password" class="field-control field-control--light" placeholder="••••••••" required />
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem;">
+                <button type="button" id="showForgotBtn" style="color: var(--color-gold-dark); font-weight: 600;">Forgot Password?</button>
+                <a href="register.html" style="color: var(--color-text-secondary); font-weight: 600;">Create Account →</a>
+              </div>
+
+              <button type="submit" id="loginSubmitBtn" class="btn btn--gold">Sign In</button>
+              <p id="loginFeedback" style="font-size: 0.9rem; font-weight: 500;"></p>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="forgotForm" class="card-surface" style="display: none; flex-direction: column; gap: 1.1rem;">
+              <h2 style="font-family: var(--font-display); font-size: 1.4rem;">Reset Password</h2>
+              <p style="font-size: 0.9rem; color: var(--color-text-secondary);">Enter your registered email address to receive a secure password reset link.</p>
+              <div class="field-group">
+                <label for="forgotEmail" style="color: var(--color-text-primary);">Email Address</label>
+                <input id="forgotEmail" type="email" class="field-control field-control--light" required />
+              </div>
+              <button type="submit" class="btn btn--gold">Send Reset Link</button>
+              <button type="button" id="backToLoginBtn" style="color: var(--color-text-secondary); font-size: 0.86rem;">← Back to Sign In</button>
+              <p id="forgotFeedback" style="font-size: 0.9rem;"></p>
+            </form>
+
+            <!-- New Password Entry (when arriving from email recovery link) -->
+            <form id="newPasswordForm" class="card-surface" style="display: ${isResetMode ? 'flex' : 'none'}; flex-direction: column; gap: 1.1rem;">
+              <h2 style="font-family: var(--font-display); font-size: 1.4rem;">Set New Password</h2>
+              <div class="field-group">
+                <label for="newPassInput" style="color: var(--color-text-primary);">New Password (min 8 characters)</label>
+                <input id="newPassInput" type="password" minlength="8" class="field-control field-control--light" required />
+              </div>
+              <button type="submit" class="btn btn--gold">Update Password</button>
+              <p id="newPassFeedback" style="font-size: 0.9rem;"></p>
+            </form>
+          </div>
+        </section>
+      `
+    });
+
+    const loginForm = document.getElementById('loginForm');
+    const forgotForm = document.getElementById('forgotForm');
+    const loginFeedback = document.getElementById('loginFeedback');
+
+    document.getElementById('showForgotBtn')?.addEventListener('click', () => {
+      loginForm.style.display = 'none';
+      forgotForm.style.display = 'flex';
+    });
+
+    document.getElementById('backToLoginBtn')?.addEventListener('click', () => {
+      forgotForm.style.display = 'none';
+      loginForm.style.display = 'flex';
+    });
+
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      loginFeedback.style.color = 'var(--color-text-secondary)';
+      loginFeedback.textContent = 'Authenticating...';
+
+      try {
+        const result = await loginUser({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        });
+
+        loginFeedback.style.color = 'var(--color-success)';
+        loginFeedback.textContent = 'Authenticated. Redirecting...';
+
+        if (nextUrl) {
+          window.location.href = decodeURIComponent(nextUrl);
+        } else if (result.isStaff) {
+          window.location.href = '../admin/dashboard.html';
+        } else {
+          window.location.href = '../portal/dashboard.html';
+        }
+      } catch (err) {
+        loginFeedback.style.color = 'var(--color-danger)';
+        loginFeedback.textContent = err.message || 'Invalid credentials.';
+        btn.disabled = false;
+      }
+    });
+
+    forgotForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('forgotFeedback');
+      try {
+        await sendPasswordReset(document.getElementById('forgotEmail').value);
+        feedback.style.color = 'var(--color-success)';
+        feedback.textContent = 'Password reset link sent. Please check your inbox.';
+      } catch (err) {
+        feedback.style.color = 'var(--color-danger)';
+        feedback.textContent = err.message;
+      }
+    });
+
+    document.getElementById('newPasswordForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('newPassFeedback');
+      try {
+        await updateUserPassword(document.getElementById('newPassInput').value);
+        feedback.style.color = 'var(--color-success)';
+        feedback.textContent = 'Password updated successfully. Redirecting to portal...';
+        setTimeout(() => {
+          window.location.href = '../portal/dashboard.html';
+        }, 1200);
+      } catch (err) {
+        feedback.style.color = 'var(--color-danger)';
+        feedback.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>

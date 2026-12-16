@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms &amp; Conditions | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Terms & Conditions',
+      eyebrow: 'Rental Agreement Rules',
+      subtitle: 'Standard operating terms governing vehicle use, driver eligibility, insurance coverage, and return obligations.',
+      bodyHtml: `
+        <section class="section">
+          <div class="container card-surface" style="max-width: 860px;">
+            <p style="margin-bottom: 1rem;">1. <strong>Authorized Drivers:</strong> Only drivers registered on the rental agreement and verified via valid identification and driving licences may operate ALFORSAN vehicles.</p>
+            <p style="margin-bottom: 1rem;">2. <strong>Vehicle Care &amp; Traffic Laws:</strong> Hirers must obey all traffic regulations, refrain from unauthorized off-road or track use, and report incidents immediately.</p>
+            <p>3. <strong>Handover &amp; Return:</strong> Vehicles must be returned at the agreed time, location, and fuel/charge level documented during digital handover.</p>
+          </div>
+        </section>
+      `
+    });
+  </script>
+</body>
+</html>

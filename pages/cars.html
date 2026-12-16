@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Cars &amp; Fleet Catalogue | ALFORSAN Car Rental</title>
+  <meta name="description" content="Explore ALFORSAN's complete fleet of Economy, Sedan, SUV, Luxury, Sports, Convertible, Family, and Electric vehicles across the UAE." />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    import { formatPrice } from '../js/modules/navbar.js';
+    import { fetchVehicles, VEHICLE_CATEGORIES } from '../js/services/vehicleService.js';
+    import { isSupabaseReady } from '../js/config/supabaseClient.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const initialCategory = params.get('category') || 'ALL';
+    const pickupLoc = params.get('pickup') || '';
+    const returnLoc = params.get('returnLoc') || '';
+    const startDt = params.get('start') || '';
+    const endDt = params.get('end') || '';
+
+    const categoryOptionsHtml = VEHICLE_CATEGORIES.map(
+      (cat) => `<option value="${cat}" ${cat.toLowerCase() === initialCategory.toLowerCase() ? 'selected' : ''}>${cat}</option>`
+    ).join('');
+
+    renderSubpageShell({
+      title: 'Our Fleet Catalogue',
+      eyebrow: '8 Specialized Vehicle Classes',
+      subtitle: 'Filter by category, daily rate, seating capacity, transmission, and real-time availability.',
+      activeNav: 'cars',
+      bodyHtml: `
+        <section class="section section--light">
+          <div class="container">
+            <div id="searchContextBanner"></div>
+
+            <div class="catalogue-layout">
+              <!-- Filter Sidebar -->
+              <aside class="filter-sidebar" aria-label="Vehicle Filters">
+                <div class="filter-sidebar__header">
+                  <h2 style="font-family: var(--font-display); font-size: 1.15rem;">Filter Fleet</h2>
+                  <button type="button" id="resetFiltersBtn" style="color: var(--color-gold-dark); font-size: 0.85rem; font-weight: 600;">Reset All</button>
+                </div>
+
+                <div class="field-group">
+                  <label for="filterSearch" style="color: var(--color-text-primary);">Search Model or Brand</label>
+                  <input type="search" id="filterSearch" class="field-control field-control--light" placeholder="e.g., SUV, Hybrid, GT..." />
+                </div>
+
+                <div class="field-group">
+                  <label for="filterCategory" style="color: var(--color-text-primary);">Category</label>
+                  <select id="filterCategory" class="field-control field-control--light">
+                    <option value="ALL">All Categories</option>
+                    ${categoryOptionsHtml}
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="filterMaxPrice" style="color: var(--color-text-primary);">
+                    Max Daily Rate: <span id="maxPriceLabel">AED 1,500</span>
+                  </label>
+                  <input type="range" id="filterMaxPrice" min="100" max="1500" step="50" value="1500" />
+                </div>
+
+                <div class="field-group">
+                  <label for="filterSeats" style="color: var(--color-text-primary);">Minimum Seats</label>
+                  <select id="filterSeats" class="field-control field-control--light">
+                    <option value="0">Any Seating</option>
+                    <option value="2">2+ Seats</option>
+                    <option value="4">4+ Seats</option>
+                    <option value="5">5+ Seats</option>
+                    <option value="7">7+ Seats</option>
+                    <option value="8">8 Seats</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="filterTransmission" style="color: var(--color-text-primary);">Transmission</label>
+                  <select id="filterTransmission" class="field-control field-control--light">
+                    <option value="ALL">All Transmissions</option>
+                    <option value="Automatic">Automatic</option>
+                    <option value="Manual">Manual</option>
+                  </select>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.9rem; font-weight: 500; cursor: pointer;">
+                  <input type="checkbox" id="filterAvailableOnly" />
+                  <span>Show Available Vehicles Only</span>
+                </label>
+              </aside>
+
+              <!-- Results Column -->
+              <div>
+                <div class="catalogue-toolbar">
+                  <div>
+                    <strong id="vehicleCountText">Loading fleet...</strong>
+                    <span id="dataSourceBadge" style="margin-inline-start: 0.65rem; font-size: 0.78rem; color: var(--color-text-secondary);"></span>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 0.65rem;">
+                    <label for="sortVehiclesSelect" style="font-size: 0.85rem; font-weight: 600;">Sort by:</label>
+                    <select id="sortVehiclesSelect" class="field-control field-control--light" style="width: auto; padding: 0.45rem 0.75rem;">
+                      <option value="featured">Featured First</option>
+                      <option value="price_asc">Price: Low to High</option>
+                      <option value="price_desc">Price: High to Low</option>
+                      <option value="year_desc">Newest Model Year</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-3" id="catalogueGrid" style="grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `
+    });
+
+    // Show active trip search parameters if redirected from Homepage
+    const contextBanner = document.getElementById('searchContextBanner');
+    if (contextBanner && (pickupLoc || startDt)) {
+      contextBanner.innerHTML = `
+        <div class="rental-context-bar">
+          <div>
+            <strong>Selected Itinerary:</strong>
+            ${pickupLoc ? `Pickup at <span>${pickupLoc}</span>` : ''}
+            ${returnLoc ? ` → Return at <span>${returnLoc}</span>` : ''}
+            ${startDt ? ` | ${startDt.replace('T', ' ')}` : ''}
+            ${endDt ? ` to ${endDt.replace('T', ' ')}` : ''}
+          </div>
+          <a href="../index.html" style="color: var(--color-gold-dark); font-weight: 600; font-size: 0.85rem;">Modify Search</a>
+        </div>
+      `;
+    }
+
+    const searchInput = document.getElementById('filterSearch');
+    const categorySelect = document.getElementById('filterCategory');
+    const maxPriceInput = document.getElementById('filterMaxPrice');
+    const maxPriceLabel = document.getElementById('maxPriceLabel');
+    const seatsSelect = document.getElementById('filterSeats');
+    const transmissionSelect = document.getElementById('filterTransmission');
+    const availableCheckbox = document.getElementById('filterAvailableOnly');
+    const sortSelect = document.getElementById('sortVehiclesSelect');
+    const grid = document.getElementById('catalogueGrid');
+    const countText = document.getElementById('vehicleCountText');
+    const sourceBadge = document.getElementById('dataSourceBadge');
+
+    if (sourceBadge) {
+      sourceBadge.textContent = isSupabaseReady()
+        ? '• Live Supabase Fleet'
+        : '• Preview Mode (Connect Supabase in Stage 5)';
+    }
+
+    function updatePriceSliderLabel() {
+      if (maxPriceLabel && maxPriceInput) {
+        maxPriceLabel.textContent = formatPrice(Number(maxPriceInput.value));
+      }
+    }
+
+    function buildDetailUrl(vehicleId) {
+      const nextParams = new URLSearchParams();
+      nextParams.set('id', vehicleId);
+      if (pickupLoc) nextParams.set('pickup', pickupLoc);
+      if (returnLoc) nextParams.set('returnLoc', returnLoc);
+      if (startDt) nextParams.set('start', startDt);
+      if (endDt) nextParams.set('end', endDt);
+      return `car-details.html?${nextParams.toString()}`;
+    }
+
+    async function renderCatalogue() {
+      updatePriceSliderLabel();
+      const filters = {
+        search: searchInput.value,
+        category: categorySelect.value,
+        maxPrice: Number(maxPriceInput.value),
+        minSeats: Number(seatsSelect.value),
+        transmission: transmissionSelect.value,
+        onlyAvailable: availableCheckbox.checked,
+        sortBy: sortSelect.value
+      };
+
+      const vehicles = await fetchVehicles(filters);
+      countText.textContent = `${vehicles.length} Vehicle${vehicles.length === 1 ? '' : 's'} Found`;
+
+      if (vehicles.length === 0) {
+        grid.innerHTML = `
+          <div class="card-surface" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+            <h3 style="font-family: var(--font-display); margin-bottom: 0.5rem;">No Vehicles Match Your Filters</h3>
+            <p class="section-subtitle" style="margin-bottom: 1.25rem;">Try widening your price range, clearing search keywords, or viewing all categories.</p>
+            <button type="button" id="emptyResetBtn" class="btn btn--gold">Clear Filters</button>
+          </div>
+        `;
+        document.getElementById('emptyResetBtn')?.addEventListener('click', resetAllFilters);
+        return;
+      }
+
+      grid.innerHTML = vehicles.map((v) => {
+        const primaryImg = v.images?.[0]?.image_url;
+        const mediaHtml = primaryImg
+          ? `<img src="${primaryImg}" alt="${v.name}" style="width:100%; height:100%; object-fit:cover;" />`
+          : `<span>ALFORSAN ${v.category_name.toUpperCase()}</span>`;
+
+        return `
+          <article class="card-surface vehicle-card">
+            <div class="vehicle-card__media">
+              <span class="vehicle-card__badge">${v.category_name} • ${v.year}</span>
+              ${mediaHtml}
+            </div>
+            <div class="vehicle-card__body">
+              <div style="display: flex; justify-content: space-between; align-items: start; gap: 0.5rem;">
+                <div>
+                  <span style="font-size: 0.78rem; color: var(--color-text-secondary); font-weight: 600;">${v.manufacturer} ${v.model}</span>
+                  <h3 style="font-family: var(--font-display); font-size: 1.12rem;">${v.name}</h3>
+                </div>
+                <span class="status-pill ${v.is_available ? 'status-pill--available' : 'status-pill--unavailable'}">
+                  ${v.is_available ? 'Available' : 'Booked'}
+                </span>
+              </div>
+
+              <div class="vehicle-card__specs">
+                <span>${v.seats} Seats</span>
+                <span>•</span>
+                <span>${v.doors} Doors</span>
+                <span>•</span>
+                <span>${v.luggage_capacity} Bags</span>
+                <span>•</span>
+                <span>${v.transmission}</span>
+                <span>•</span>
+                <span>${v.fuel_type}</span>
+              </div>
+
+              <div class="vehicle-card__rates">
+                <div><span>Daily</span><strong>${formatPrice(v.daily_rate_aed)}</strong></div>
+                <div><span>Weekly</span><strong>${formatPrice(v.weekly_rate_aed)}</strong></div>
+                <div><span>Monthly</span><strong>${formatPrice(v.monthly_rate_aed)}</strong></div>
+              </div>
+
+              <div style="font-size: 0.8rem; color: var(--color-text-secondary);">
+                Included Mileage: <strong>${v.mileage_allowance_km} km/day</strong> • Deposit: <strong>${formatPrice(v.security_deposit_aed)}</strong>
+              </div>
+
+              <div class="vehicle-card__footer">
+                <div>
+                  <div class="price-tag__amount">${formatPrice(v.daily_rate_aed)}</div>
+                  <div class="price-tag__unit">per day + VAT</div>
+                </div>
+                <a href="${buildDetailUrl(v.id)}" class="btn btn--gold" style="padding: 0.6rem 1.05rem;">
+                  ${v.is_available ? 'View & Book' : 'View Details'}
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function resetAllFilters() {
+      searchInput.value = '';
+      categorySelect.value = 'ALL';
+      maxPriceInput.value = 1500;
+      seatsSelect.value = '0';
+      transmissionSelect.value = 'ALL';
+      availableCheckbox.checked = false;
+      sortSelect.value = 'featured';
+      renderCatalogue();
+    }
+
+    [searchInput, categorySelect, maxPriceInput, seatsSelect, transmissionSelect, availableCheckbox, sortSelect]
+      .forEach((el) => el?.addEventListener('input', renderCatalogue));
+
+    document.getElementById('resetFiltersBtn')?.addEventListener('click', resetAllFilters);
+    window.addEventListener('alforsan:currencyChange', renderCatalogue);
+
+    renderCatalogue();
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Privacy Policy',
+      eyebrow: 'Data Protection',
+      subtitle: 'How ALFORSAN collects, stores, and protects personal records and verification documents.',
+      bodyHtml: `
+        <section class="section">
+          <div class="container card-surface" style="max-width: 860px;">
+            <p style="margin-bottom: 1rem;">Personal contact details, booking records, and uploaded identity/licence documents are stored in access-controlled Supabase buckets and tables governed by Row Level Security.</p>
+            <p>ALFORSAN never stores raw payment card numbers or CVV codes on application servers; card transactions and pre-authorisations are processed through authorized payment gateways.</p>
+          </div>
+        </section>
+      `
+    });
+  </script>
+</body>
+</html>

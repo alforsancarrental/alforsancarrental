@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cancellation Policy | ALFORSAN Car Rental</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="subpageRoot"></div>
+  <script type="module">
+    import { renderSubpageShell } from '../js/modules/subpage.js';
+    renderSubpageShell({
+      title: 'Cancellation & Refund Policy',
+      eyebrow: 'Booking Flexibility',
+      subtitle: 'Clear guidelines for cancelling or modifying confirmed reservations and booking requests.',
+      bodyHtml: `
+        <section class="section">
+          <div class="container card-surface" style="max-width: 860px;">
+            <p style="margin-bottom: 1rem;">Customers may submit cancellation requests through their Customer Portal or by contacting ALFORSAN support prior to pickup.</p>
+            <p>Approved refunds or deposit releases follow the original payment channel and applicable notice window specified on the reservation summary.</p>
+          </div>
+        </section>
+      `
+    });
+  </script>
+</body>
+</html>
